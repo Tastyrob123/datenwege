@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Datenwege Tasty Studios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e16; --bg2:#0f1520; --karte:#131a27; --karte2:#182132; --rand:rgba(255,255,255,.08); --rand2:rgba(255,255,255,.16);
+  --text:#eef1f6; --leise:#8f98ab; --leiser:#5d6679;
+  --laeuft:#3ddc97; --geplant:#e2ae68; --offen:#ff6b6b; --ersetzt:#7d8597;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text);font-family:"Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;opacity:0;transition:opacity .35s}
+body.da{opacity:1}
+@keyframes rueckfall{to{opacity:1}}body{animation:rueckfall 0s 3s forwards}
+.tafel .kopfzeile .chip.doppel{width:76px;grid-template-columns:1fr 1fr;gap:4px;padding:0 9px}.tafel .kopfzeile .chip.doppel svg{width:24px;height:24px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.wrap{max-width:1560px;margin:0 auto;padding:0 clamp(16px,3vw,48px)}
+
+/* Hintergrund */
+.licht{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 600px at 12% -10%,rgba(61,220,151,.07),transparent 60%),radial-gradient(900px 700px at 100% 10%,rgba(226,174,104,.07),transparent 60%),radial-gradient(1200px 800px at 50% 120%,rgba(70,110,255,.06),transparent 60%)}
+.raster{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 80%)}
+main{position:relative;z-index:1}
+
+/* Kopf */
+.kopf{padding:clamp(28px,4vw,56px) 0 clamp(24px,3vw,40px)}
+.marke{display:flex;align-items:center;gap:12px;color:var(--leise);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.marke img{width:30px;height:30px}
+h1{font-size:clamp(64px,8.6vw,136px);line-height:.92;letter-spacing:-.045em;font-weight:600;margin:clamp(22px,3vw,40px) 0 clamp(16px,2vw,24px)}
+h1 span{display:inline-block;transform:translateY(40px);opacity:0;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s}
+body.da h1 span{transform:none;opacity:1}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--laeuft),#7fe7ff 45%,var(--geplant));-webkit-background-clip:text;background-clip:text;color:transparent}
+.satz{font-size:clamp(17px,1.4vw,21px);line-height:1.5;color:#c4cad6;max-width:760px}
+
+/* Leiste */
+.leiste{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;margin-top:clamp(26px,3vw,40px)}
+.wahl{display:inline-flex;padding:5px;background:var(--bg2);border:1px solid var(--rand);border-radius:14px;position:relative}
+.wahl button{position:relative;z-index:1;border:0;background:none;color:var(--leise);font:600 15px "Inter Tight";padding:12px 22px;border-radius:10px;cursor:pointer;transition:color .3s}
+.wahl button.an{color:#0a0e16}
+.wahl .schieber{position:absolute;top:5px;bottom:5px;left:5px;border-radius:10px;background:var(--text);transition:transform .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1)}
+.legende{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--leise)}
+.legende span{display:inline-flex;align-items:center;gap:9px}
+.legende svg{width:34px;height:8px}
+
+/* Zahlen */
+.zahlen{display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(22px,2.6vw,32px);background:linear-gradient(180deg,var(--karte),var(--bg2));border:1px solid var(--rand);border-radius:20px;overflow:hidden}
+.zahl{padding:22px 26px;border-right:1px solid var(--rand);min-width:0}
+.zahl:last-child{border-right:0}
+.zahl b{display:block;font-size:clamp(30px,2.8vw,44px);font-weight:600;letter-spacing:-.03em;line-height:1}
+.zahl small{display:block;margin-top:10px;color:var(--leise);font-size:14px;line-height:1.4}
+.hinweis{margin-top:14px;padding:14px 18px;border-radius:14px;border:1px solid rgba(226,174,104,.28);background:rgba(226,174,104,.07);color:#e9cfa6;font-size:15px;line-height:1.45;display:none}
+.hinweis.zeigen{display:block}
+
+/* Karte */
+.karte{position:relative;margin:clamp(22px,2.6vw,34px) 0 0;padding:clamp(22px,2.4vw,34px);background:linear-gradient(180deg,rgba(19,26,39,.82),rgba(12,17,26,.9));border:1px solid var(--rand);border-radius:28px;overflow:hidden}
+.spalten{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1.15fr 1.15fr;gap:clamp(60px,9vw,150px)}
+.spalte{display:flex;flex-direction:column;min-width:0}
+.spalte h2{font:500 13px "JetBrains Mono";letter-spacing:.16em;text-transform:uppercase;color:var(--leiser);margin-bottom:16px;display:flex;justify-content:space-between}
+.stapel{display:flex;flex-direction:column;justify-content:space-between;gap:12px;flex:1}
+.gruppe{display:flex;flex-direction:column;gap:8px}
+.gruppe h3{font:500 13px "JetBrains Mono";letter-spacing:.12em;text-transform:uppercase;color:var(--leise);display:flex;align-items:center;gap:10px;margin:0 0 2px 2px}
+.gruppe h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--rand2),transparent)}
+#s1{gap:22px}
+svg.linien{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+
+.knoten{position:relative;display:flex;align-items:center;gap:14px;padding:13px 15px;background:var(--karte);border:1px solid var(--rand);border-radius:16px;cursor:pointer;text-align:left;color:inherit;font:inherit;width:100%;
+  transition:border-color .5s ease,background .5s ease,opacity .55s ease,transform .35s;opacity:0;transform:translateY(14px)}
+.knoten.ein{opacity:1;transform:none}
+.knoten:hover,.knoten.fokus{border-color:var(--rand2);background:var(--karte2)}
+.karte.dimm .knoten:not(.fokus):not(.nah){opacity:.28}
+.knoten .chip{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#fff;position:relative}
+.knoten .chip svg{width:22px;height:22px}
+.knoten .chip.eigen{background:linear-gradient(160deg,#222c3f,#161d2b);border:1px solid var(--rand2)}
+.knoten .chip.eigen svg{stroke:#dfe4ee;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.knoten .chip.person{background:linear-gradient(160deg,#2a3550,#1a2236);border:1px solid var(--rand2);font:600 16px "Inter Tight";color:#fff}
+.knoten .chip.doppel{width:58px;grid-template-columns:1fr 1fr;gap:2px;padding:0 6px}
+.knoten .chip.doppel svg{width:18px;height:18px}
+.knoten .chip img{width:28px;height:28px}
+.knoten .txt{min-width:0;flex:1;transition:transform .45s ease}
+.knoten .n{font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.knoten .z{font-size:13px;color:var(--leise);line-height:1.35;margin-top:3px}
+.knoten .punkt{position:absolute;top:12px;right:12px;width:7px;height:7px;border-radius:50%}
+.knoten .punkt.laeuft{background:var(--laeuft);box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:puls 2.4s infinite}
+.knoten .punkt.geplant{background:var(--geplant)}
+.knoten .punkt.offen{background:var(--offen)}
+.knoten .punkt.ersetzt{background:var(--ersetzt)}
+@keyframes puls{0%{box-shadow:0 0 0 0 rgba(61,220,151,.55)}70%{box-shadow:0 0 0 9px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+.ziele{display:none}
+.knoten .preis{font:500 13px/1.35 "JetBrains Mono";color:var(--text);margin-top:5px}
+.knoten .preis.frei{color:var(--leise)}
+
+/* Ausgaben im Monat */
+.ausgaben{margin-top:clamp(22px,2.6vw,34px);padding:clamp(22px,2.4vw,34px);background:linear-gradient(180deg,var(--karte),var(--bg2));border:1px solid var(--rand);border-radius:28px}
+.ausgaben[hidden]{display:none}
+.aus-kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;margin-bottom:8px}
+.aus-kopf h2{font-size:clamp(30px,2.8vw,44px);font-weight:600;letter-spacing:-.03em;line-height:1}
+.aus-kopf p{margin-top:12px;color:var(--leise);font-size:15px;line-height:1.45;max-width:680px}
+.aus-summe{text-align:right}
+.aus-summe b{display:block;font-size:clamp(30px,2.8vw,44px);font-weight:600;letter-spacing:-.03em;line-height:1}
+.aus-summe small{display:block;margin-top:10px;color:var(--leise);font-size:14px}
+.ausgaben .gruppe{margin-top:22px}
+.aus-zeile{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) 140px;gap:6px 20px;align-items:baseline;padding:12px 16px;background:var(--karte);border:1px solid var(--rand);border-radius:14px}
+.aus-zeile b{font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.aus-zeile span{font-size:14px;color:var(--leise);line-height:1.4}
+.aus-zeile .betrag{font:500 15px "JetBrains Mono";color:var(--text);text-align:right}
+
+.linie{fill:none;stroke-width:1.6;transition:opacity .55s ease,stroke-width .55s ease}
+.linie.laeuft{stroke:var(--laeuft)}
+.linie.geplant{stroke:var(--geplant);stroke-dasharray:7 7}
+.linie.offen{stroke:var(--offen);stroke-dasharray:2 7}
+.linie.ersetzt{stroke:var(--ersetzt);stroke-dasharray:1 6}
+.karte .linie{opacity:.42}
+.karte.dimm .linie{opacity:.07}
+.karte.dimm .linie.hell{opacity:1;stroke-width:2.4}
+.teil{transition:opacity .55s ease}
+.karte.dimm .teil{opacity:.08}
+.karte.dimm .teil.hell{opacity:1}
+
+/* Beschriftung des Wegs: steht in der Karte am anderen Ende unter der Unterzeile, mit dem Namen der Karte, zu der der Weg führt */
+.knoten .txt{position:relative}
+.bezug{position:absolute;left:0;top:100%;margin-top:4px;width:100%;font:500 13px/1.35 "JetBrains Mono";color:var(--leise);pointer-events:none;opacity:0;transition:opacity .45s ease}
+.bezug.da{opacity:1}
+.bezug .bz-wer{color:var(--leise)}
+/* Karte am anderen Ende liegt ausserhalb des Bildes: sie steht verkleinert am Bildrand, die Linie endet dort */
+.fern{position:fixed;z-index:4;pointer-events:none;display:grid;gap:6px;opacity:0;transition:opacity .45s ease}
+.fern.da{opacity:1}
+.fern.zwei{grid-template-columns:1fr 1fr}
+.fern.eng .knoten.stell{padding:7px 10px;gap:9px}
+.fern.eng .knoten.stell .chip{width:26px;height:26px}
+.fern.eng .knoten.stell .n{font-size:14px}
+.fern.eng .knoten.stell .z,.fern.eng .knoten.stell .bz{font-size:12px}
+.fern.knapp{gap:4px}
+.fern.knapp .knoten.stell .chip,.fern.knapp .knoten.stell .pfeil{display:none}
+.fern.oben{top:8px}
+.fern.unten{bottom:8px}
+.knoten.stell{padding:9px 12px;gap:11px;border-color:var(--rand2);background:var(--karte2);cursor:default;transition:none}
+.knoten.stell .chip{width:32px;height:32px;border-radius:9px}
+.knoten.stell .chip svg{width:17px;height:17px}
+.knoten.stell .chip img{width:21px;height:21px}
+.knoten.stell .chip.doppel{width:48px}
+.knoten.stell .chip.doppel svg{width:15px;height:15px}
+.knoten.stell .n{font-size:15px}
+.knoten.stell .bz{font:500 13px/1.35 "JetBrains Mono";margin-top:3px}
+.knoten.stell .z{margin-top:2px}
+.knoten.stell .pfeil{flex:none;font:500 14px "JetBrains Mono";color:var(--leise)}
+.knoten.stell .hin{color:var(--leise);margin-top:0}
+.knoten.stell .namen{display:flex;flex-wrap:wrap;gap:3px 13px;font-size:14px;line-height:1.35;margin-top:4px}
+.knoten.stell .namen span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.knoten.stell .namen i{flex:none;width:7px;height:7px;border-radius:50%}
+svg.fernlinien{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+svg.fernlinien path{opacity:0;transition:opacity .55s ease}
+svg.fernlinien path.da{opacity:1}
+
+/* Tafel rechts */
+.tafel{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);z-index:20;background:#0f1520;border-left:1px solid var(--rand2);padding:30px 30px 40px;overflow-y:auto;transform:translateX(105%);visibility:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
+.tafel.offen{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.tafel .zu{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:12px;border:1px solid var(--rand2);background:var(--karte);color:var(--text);font-size:20px;cursor:pointer}
+.tafel .kopfzeile{display:flex;gap:14px;align-items:center;margin:10px 0 22px}
+.tafel .kopfzeile .chip{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;background:#fff;flex:none}
+.tafel .kopfzeile .chip svg{width:28px;height:28px}
+.tafel .kopfzeile .chip.eigen,.tafel .kopfzeile .chip.person{background:linear-gradient(160deg,#222c3f,#161d2b);border:1px solid var(--rand2);color:#fff;font:600 20px "Inter Tight"}
+.tafel .kopfzeile .chip.eigen svg{stroke:#dfe4ee;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tafel .kopfzeile .chip img{width:34px;height:34px}
+.tafel h3{font-size:28px;letter-spacing:-.02em;font-weight:600;line-height:1.1}
+.tafel .stand{display:inline-flex;align-items:center;gap:8px;margin-top:6px;font:500 13px "JetBrains Mono";text-transform:uppercase;letter-spacing:.1em}
+.tafel dl{display:grid;gap:16px}
+.tafel dt{font:500 13px "JetBrains Mono";letter-spacing:.16em;text-transform:uppercase;color:var(--leiser);margin-bottom:5px}
+.tafel dd{font-size:16px;line-height:1.5;color:#d3d8e2}
+.tafel .wege{margin-top:24px;border-top:1px solid var(--rand);padding-top:18px;display:grid;gap:8px}
+.tafel .weg{display:flex;align-items:center;gap:10px;font-size:14px;color:#c4cad6;padding:10px 12px;border-radius:12px;background:var(--karte);border:1px solid var(--rand)}
+.tafel .weg i{flex:none;width:8px;height:8px;border-radius:50%}
+.schleier{position:fixed;inset:0;z-index:19;background:rgba(5,8,12,.5);opacity:0;pointer-events:none;transition:opacity .4s}
+.schleier.an{opacity:1;pointer-events:auto}
+
+.fuss{padding:28px 0 48px;color:var(--leiser);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+/* Handy */
+@media (max-width:900px){
+  .spalten{grid-template-columns:1fr;gap:34px}
+  svg.linien,.bezug,.fern,svg.fernlinien{display:none}
+  .ziele{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .ziele span{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#c4cad6;padding:4px 9px;border-radius:999px;border:1px solid var(--rand);background:rgba(255,255,255,.03)}
+  .ziele i{width:6px;height:6px;border-radius:50%}
+  .knoten{align-items:flex-start}
+  .zahlen{grid-template-columns:1fr 1fr}
+  .zahl:nth-child(2){border-right:0}
+  .zahl:nth-child(-n+2){border-bottom:1px solid var(--rand)}
+  .leiste{flex-direction:column;align-items:flex-start}
+  .aus-summe{text-align:left}
+  .aus-zeile{grid-template-columns:minmax(0,1fr) auto}
+  .aus-zeile span{grid-column:1/-1;grid-row:2}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="licht"></div><div class="raster"></div>
+<main>
+<div class="wrap">
+  <header class="kopf">
+    <div class="marke"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAABAKADAAQAAAABAAABAAAAAABn6hpJAAAqkUlEQVR4Ae1da8xlVXkGROSiQlvxVuUSbhYsXjoqVGEYB6XWNrGJJO2PNm3a1P7oRatEa9qIpq1p2h/2EltNa2tNsPGSmrSICuMgIALeisLIWAkKatEZmOEOc+3zrLOfM+vsb9/3Pmevc77nTd5v7b3Wu971rmet911rr7PP+Q47zGQEjIARMAJGwAgYASNgBIyAETACRsAIGAEjYASMgBEwAkbACBgBI2AEjIARMAJGwAgYASNgBIyAETACRsAIGAEjYASMgBEwAkbACBgBI2AEjIARMAJGwAgYASNgBIyAETACRsAIGAEjYASMgBEwAkbACBgBI2AEjIARMAJGwAgYASNgBIyAETACRsAIGAEjYASMgBEwAkbACBgBI2AEjIARMAJGwAgYASNgBIyAETACRsAIGAEjYASMgBEwAkbACBgBI2AEjIARMAJGwAgYASNgBIyAETACRsAIGAEjYASMQITA4dH16JcHDx580uhG2AAjMGcEDj/88P1zbsLqjYARMAL1CIy+A8Cqj4B4OJKDx8HcnwefDD4S/Ah4D5jRkjuD0W2FDSYj0BSBgxDU3D0K15zf+8DfA9+IOf+I5j7uRyM62qhE588MeAzpdvDzwL8Avhh8PJjldn6AYFo6BDR3H4Dl14CvBHOOc64fFs193o5CyToWouPTgchF4F8EMyCcDBYdwAWj6REZK9+pEVg0ApyLZC6mnI8irvSfAX8afC2c/UEVpJQmFQC4JQI43O4fAGAENRDyj8XFBeDXg18HPh0sYpTlVot1NQBJ9UuGOl16BDjXSJybvM4/mn4HeVeBudJfjzn8KNJAmMNarPansPLLrmQdJQoGPCSggwdC/lNwcR6YwYC7g7PBcT8kS8DjfNyajEAnBOjsWpDiT6qYvw3MVZ5OfxPm6hNIA2GuKkAk5fSyj+lSOEgWDMLqngsG3Hb9HFjB4MW4jgfIwQCAmDohUOb0nFP/A5bTfxVzko+jgTKn5zV3sdSRNC1FAIgRrAgGDBA/C+augAHh5eAng0UOBkLCaRkCZU6/FxVuAXOVp+N/E86tHcFhy+b0sH9KyQWAzMEbnZBGwYD9mG6zsvyzkMfzAgYDfrx4DFjEYMDB1hZN+U7XHwKcB5wPnEPx7pEn9TeC6fR8rt+uFT2bX5QNAUP5uC+lNvO6VMkcCpILAOojANNgNN5KZXVmggH1If8UJAwG3B1sBD8NLGIkJ+uQRvlOVxeBsjF/CF3+Apir/FVw7O8iDZQ5cHB65Gs3qeLCNKuz5tG1UHikzOQCAEA7FljQ6R8XJsgj8GscW+VFKerIoac7A8oh/7lILgEzGGwG/wSYkZz6yyYGikxLjkB+bDXmu9CvLWA6/Wcx736ofmKucE5w7s18KqXyojSqkz+8PhryR0D/o0X1xspLJgDQYQHOAaTcun8CvBXM7dcXkf8w0kCUwwW5zaCoTj4YPAN6+MIRHxNeA34WWMQJwkivusp3ujwIyOm1gMjyH+HiajDn1zWYXztVEDlwl/k1Uwe6ngq9rwRzfm0CvxFtbecc5lzH/eiUUgAAJuGVYB7cfQ38QjCdkBGZg8WXKj4PmR1IA0WDNRNtVV6UEnzkrwkgyOdbhxwkDhZ3CM8HixwMhET6aZnT3wPTPwum02/FPOLbeYHK5oTKi1LUUVDJLyonQv7VYL68xkWFO0762W3gl6LdvaiLJI1PCJIJAAAnnKYCmP0A6AO4/V0wT1/jk/zduL8WzGDA7dp3kU4pGxTeMxLTaSuJAwEBDuRMAEH+cci7AMzHBJ4d5F88UvRmXdP4CHCnRmJgj+e0Xszh9p4v5jxCIVI2Vyg748ChsOBPNleonwfUai9IouwUXHDRoNNfBD4BLNIc/iDqvYnt5utLcIw0BmuM9mfaBDhHApx9SH8bBf8MJtC0kQ5H8MMAICXxlPYmMIMB+TbUlWNqgJHdOxg8BTrOBzMYkM8Gx7hpMtC2OB+3pjkhwOCusY6DMPO3genw5C9hTnR+MQfzkOMZ5lzstMhnHneodHjyeeD4UybapjlLm2jj70DHv2iO4z4JSmrCElg6MdJzgM7XwVz9CaDs5LWCQjzwfBHjG2AFg1tyA88BI888o+G+kNB+2cD7xaNCxBaSybEvcnrOh8FezOEchL41cwX5XAheDpbTn4trzgcR7ZCzx/OV19wFvARz8nbq5xxXpbFTGTq2HaF9Oh4ISQCbAeBnwIqkeRvLJgTluPXj8x4DwnXQOf0iBttAHoNH32DAScIXj3hmQH4ZOH5c8c4AgPSksjGmQ30ZzOd5cq8XczAn5PQzjwPI5xfSLgTT6bnFjx8FcRsWI6asX+RLmrvfQjkDwBOcf5zjrJQCFRk9ql0cDADEXcC/wpDfBHN1jyMtbteQJgpTOnfcr3txfw2YwWALdPM+EAcDF5QP9esGJpPXYE8nS5Z/FvToMcEvHgWEO/3hWBTt8vjIdyNY2/vOL+aUjSOtRdmzkWwG0+kvBvNeFNumeaCyolRz998wt34LupNa/Wlw7ChFHVh4HkDSOcCb0Pg/gTkZ6KRtiJGXnA8G3AlcB74K/DkMCncKU0LbaqfpIaL0T4MBlUHPqUg4gbgz4AriF48AQgVpvOhUZBFfzOF4cZX/DMbrLhUA42nwRr52Wypek2byQXdeHmVc2V8L5oEvx4srv0hOn7dN5VWp5u7voc0PoJ0wt6sqLLosxQCgHcCLAMZXwFz9OQhdbS2bXDwcugXMnQH5GxgkRuxAGKxC51Z5PoW8Jkg+GPjFozxYk/v8uGiMd6F4C5grfa8XczAmhUGCjgjdfIZnkCbz2Z7P+KK8bcpvk6o/nFMbMLdu5RxBSt3JUFenmlsHOGggJAePRiM82DsDTNBC9EbahzgoGgCt9tTHSH07mIGAuwN+rfNxpIE4cLggNz03kHw+GKz3F4/kWAquE4APO+xHuLgazJW+14s5ZWOVzafzoJ+rPJ3+HHB+DiCr9HmeZW1Ic/Z/UelczifYEOZ2GyXzlk0uALDDHEQgxXOAf8ftr4P1LMXioagsGFD/XeDPgRkQ+GsufP8gEAcRF5w4bYPBjDz0HA8dm8B8TOAB0/PBItrGoKRAovxlTMuc/h50hge1dPqtwLjzizmcL9BBzgdcfh5/EZgOzy3+qeCYiDGJdYf2Bc3Zj6Bvv0EbOadDawn9GbrTg3QNYOkc4Peh8O/BHKg4Wg/STk5J2UTdAbktYAYDrk4/UD3YSfxoVwgmKGNaSrE8ZDX5GPCOQ6ULwDpEPC1SEnRn9/PGIGq216X6lnesO6GVOyw6fecXczIcpTvv9D8N3Ty8o9NvBp8IFi0ysBIDjtcfYKz/ATYn9/xPUFINANoB8Mc+bgYTSA7eouwtCwb8TsINYAYD8rdjp8cgy0FrDxGzSRz6lQsGfBY9H6xgcDau436XORfERqOyIMX8bWCd3Hd+MSdy+pk38bL8M9EGHZ78KvBTwaJFOn3cJseMY/UKjO9XYad3AEKnLuWg0rFAx0KW71CfCqZTMuovmjSBOKBycNqwB/xVMFc0BoOvw2Zu+wLBdsqGScC+ZNmFCfuLgtA3yMrBuTPgewUMggoGL8Z1bINktRqieGHEPmlLm7dJL+bQ8fmLOfzcPlCGC6/7BEke4r0ETIfnMz0xOgosIi60T2Og/EWlmqt3ocEXov+PcoxBlfNgUcbF7XDiJUkATLuAj8LAXwVzUOOJNobdZZOeA/4tsHYG/N33R2Ug+4Jr8sw5gMrjlBMlk82vdKw/9otHZf2ng98C1krPF3MUnBjING5NnL4QK+jgYsD3K3SI9wJcU1ak9pg39rzWXP0P4PBrHH+kCpayN4l0bKBKQQBoOgf4Iwi9DyxQS+ssuEDOwDS/0tyNvKvBDAifx+DfjzQQ+kXMKd8mGLDO9Fk303EW8rQzoGMcAxYRqyK7VN4mpR7qk92q+zgubgTzeZ6O3+fFHDn9tI/Qx8Dxk0heDeZK/xrwSWBRbFcKTi+7mGquvhlj/7eay7FAKtcpBwDtAM4DWF8Ec5A56KnazAhPzgeD+5C3FcxgwJeP7kEaKAoG7FeT1VG6845yKurTSfiJwkZw/Awsu+RkKK6lsjo8A/kCmE7f+cWcrN9y2nxfng/dPLFnfzaBfwosIk50rjZ9Ud1FpbSRc5QYvhLjfRP66x1AW/Q5SUBIwo8q3I76J4EFblt1i5YvcyA+FnDV1LnBHegjZQOhr3RwUpNgICfIOxBPwelADAavBvMXj0RldrG8rIwv5nweTKdnACv6FKTNbqbo0YbbeTo8t/fczXC7LyqzS+WppZqjd8Owc4DXw5rLqRlKexipkiUBh/TjMPKNYG2tkrW5wDCtWsRaDk4xHhh+DcydAZmHZTxYDJQFA9aZcfCseCaBbFkwOBGC/EiMjwrcQj8LLKJddC4S68dz4ce45yMMnZ4ffe5AGohjggv2o6nTU5bRnGMXCDqOwgUP7uj05JeCebAnoiztY93YLpWnnGqOfgJ9vpR4gdiXJClpcAGezgHeBvT+GixwkwSzgVGx08XBgPnfBisY3IBJw+12IOAgB2/idIWy0FH14hHbuQfc+8WcMluRz8cSfkQnpz8T1/H8U4DIByOILRVpjl6GMfwb9DvJz/+FaDwAyksm5WQCiHwjkBPn+swwOkvSdjcEUMGAaX6l4zb7GjADwhZgULQCz6yqkFtDwI04UfeMLPKPQx4xfQOY9Ckwg84j4Q5/ICObmuxACmWhgzuQzWA6PXcifDwRsd90Ftq47E4f90lz8wLgeQMwSPb5n0bLWHUgqRTgAcNwDsBvZ20DcwKtSgDIY61nXTmTynfj4lowg0Hnn0EjlqhP3TPBAPdTgozarnT6TBedduZ5nvcoOwUJX22m018EPgEsktOzbqivghVJNTcZwM/G3H2QWHEOp9q/pAMAQROASP8Tt1yxtMVi8aqSgkHeUR5Hh28C6xDxdkwubZ21ahOTykNEYgqZvAM2rlPQ5jnQR4fnId554KPBorK+qHyVUs3NTwGjX9HcTbmD8cFLqnZyVdoHvhnMAJBsNIVtQ1Hs+Fo16bR0rIsy/guk38Ak486A3Phn0LIVaRo4ULeQoFt26Owh1EE+X1d+OZhOT+ZXa+O5RDnazbGTDlyuPGlucq6SNHcndwn+XYYdQPgVVUy6i4Df1gxDAp287ZmtQybsN1dUEidXTN/BDQ/xGAyug5Pzx08GI+DPx7ALwXR4bvFPB8ekgEKHX69jo35vAv7XArOkfgE4Hixdy2DdJ5cCRGAZzgH4eTbPAZ4NXq8BID8+8Uobj+W9ENwC5qMCDxF535qAPbHeDObWninvRRwDts9288FIMusp1Zwk1nz+36W5mzII8aRJ1k4BifS/YeTrwfy8nJNuva426Poa0rM2cdG4ykn/FBPyr4Bf7Ym0ZJC+HXr+HFykbz1t69cAncsgxsSewZDvN1wJrH8J+CFJ9/APdgbiQC4DaYXZmhnLe01MAk/mQKxn4ljyOZzOzwnJc5O9YObxS0RtiXVYlzqoizqpm3nLMm9g6lxIgTXeARXN0bk0PqRSDmbyhEjKCUh6H5hBgM+hZB5E8UBKpFVwva9Q6j8nKEkYNQmSklEdBduJpvX7Nz+35PBPAJJbwDx7Id8K5sejmrO8TZaWIgAIPYDKCc3XZ8l/iW3WaUhfC+Yz6oVgvu2m1UlRWs6AonVLx3ToeZc6HZpJuoqcns4ez6MHcH8dmGcs/H7EnUiXkpYqABBhOD0Hg1tRvqxC4P+RjPxnIt0M5s7gYvBzweqfggHrcSCZric6mp0FXlrdS/seyYQ6pYKrWUB86PRM807/Q+RdA+Yqz4NVfl8iEJ/3cUH50pesJpLp/ZWDpGdZiUUAXttaBgNFZQYDDshHyciP3zu/BHlngeO+SseqBwMFOm3niRmgKg4EuTLVkQ5AuJIkp2fn6MRkEvPvAOuj1fz3M+T0ekdiKbb87FhMsVPE+UtxjYmsLVqY2DBaUZhfpAnPZJjUT8Z1/ptnzBMxGCjir+pkPxo41H4CIEAoi+tV3gFwvDnucmI5PQ88+XgZ5g7Sop8zYx0uONSxlE4Pu6e0khOeKxl6yEk88656ls/dwCVgPiq8Chz/eIYmhnYWKF5qYoBkX24D1/5veuLDiQ1igKQjvBAsHbhcatJiQWeP5z0XixvAdHqu9tNfNsK1Hjl5WfmqNAWWkWIgltH+Wpszp6cTsK+K3KEeyvjloovBDAibwTxHECkYKJgsI1Zy3u+gU/xxysp/TkmssgDA7T+Dxulg6cDlUhHHj7YzzTs9Hxe3gOnwvX7qHfWXmpZxUvcCHJNcq3s+GPBbaxvBDAb8ZOE0cEzLeG7Ayc8x/j74TDj3Y3LyuGO6VhlSfgLA3yd4Hlg6JJZySlvp9CQ6fUx34uZzYDr9F4DFbhWy37imvJ7nVbTy6boLAPGIYuAVDGYGHvlcAV8B5mMCA8K54CPBIgYDTrb8yqLyVFI5704YdComfeXPU9ERQEjCIepdqPMMsHSk0qe8HbSP4yEnVjmfz/mv5XSIdzP69oQK0cfCsVf5eknXdQCIB5mTH/d0aHqBVnt90qCvuzIgnA+OPyPniqNtMidVSiTnfQhGnYR+7WY/QcxfQypDyt3Q3eCngaVjjfyIGWWYPwabvgTWIR6/Lq0dgZ7nOc4zu78R+zF60w4ABUOQBYPgzJhA02BAUZSdjISPCNwZbALzp6tFdBbKa3VR/lipnJe/9HM6+nKvnLzIIJUhfTbKeW7AXw6SjqIqi8yT0+d3XffDiK1grvR8Ked7sVHoC+VJK3mIN+la978OAA2wwySSQ8+sHMjnT1YzCHBn8BrwSeCYFDxYfwys5byPo/0X0DnYF6TTVTE2VmVIT0b+HeCjwdIRiy7imu3KTjmx2r0bF1eDudJvRX/40+uBYDtxpvzMY92k1H/zCIwxKfM2LNU9nQQGk2cmGPKPRR4fDxgMyGeDKScaIxjIefntSf6L6u20v0EAOAvyfH4+CiwduJw7lTk9AwG/Ck6HJ/N/DD6KNFDZmKjcaTkCDgDl2NSWYOJptcmfG/DA8EVgBYOX4fopkUJOaLKCSVQ06KWclwdiG+A0tzYMALT9K2D2QzpwORcqw4IHdl8Gy+lvhf3sRyD0Q48CM7sylTtthoADQDOcaqWyYBBWfExUrfY8MyDGp4F5bvA68IXgp4NFdLB5nRvIeZmeD7tubhgA+AkID9Nou3TgcjCS08uJpZi/YnQd+CowP7K7Ezaz/UCZ0/Paz/MTSHr/jT/a6q1sPSvIJmpw/CgY0IG4QvFAjfx+lD0L6WYwdwcXg58D1jhwsmtnMGRwpq6jwaQqvSqjrK5DpQH+xH2Ldz7/B93XgLnSbwFWP1JbxBGsXQidfhpYJeO0HwKaeP20uPYMAnEwYAEmsSY8gwEn+BVk5PM15AvADAaXgM8Ec1UcimInVgBoojuWjXU0qVsmQz3sGwPBdvBnwXT664EJX8cNRKfHBeV0xjLd9k8k/HdIBBwAhkSzRBcmuLa8eiQIjpBNfG53r8LE54HbS8G/DP5DMIMDnaWvA0pH7NRQW0mSVd1K4ZpC6aCT/x34v8BfQ995MBkIfSce7CcDJOXt9AGZ+f9xAJg/xjMtxBM8W+3CuQGE9qKM/0n2FlzzvGADWM6Dy84kHXLqJookq7pN6pTJSMcdEPgz9JH/6Ylbezo9yVv7CQ6j/HUAGAX2SaNZMJieG9ApkLcfqT7XpvMMRXLqqh2FyiQ7RNvqw32Z82t77+f5IdDtqUOrT081rt4XgSwYyFn47j5J95O7bn+lo41TS1Z1u7U8qSUd0z5lfe2j03UHQsABYCAgB1KjFVjOMpDaoCZ+D6FObxvZOl0qV5/UR+U7HREBB4ARwS9oWs4hZykQaZ2lFVirehMFklXdJnXqZNQn9bFO3uULQMABYAEgd2hiSGeRE8upqxxQZZJV3Q5dmFaRTvVpWuCL8RFwABh/DGIL5HByliHHp4lTq33JxrZ1vVYf1Ce10VWf6w2IgAZnQJVWNQACchaunn0dRitwG6eWrOp27RJtlw71qasu15sDAg4AcwC1h0o5O51l6Jdh5NRqo8hMlUm2SKZLHvuiAKA2uuhxnYERcAAYGNCe6uQcdJbpm3I9daq6nFptKD9OVSbZuKzPNfviANAHwTnVdQCYE7A91fInvMhDkLbgbZxasqrb144h+9PXFtePEHAAiMBI6HIeK6acWqt8UXdVJtkimTZ50jePHU0bOyxbgoADQAkwY2bjTTn+h5qht8xtnLqNbBVU0wCQ9alK1mUjIOAAMALoZU3yFVmQtt0KAGXibfODU+famOpguyzLMoYKANIf+pJrQ2VOR0TAAWBE8Eua1pgoAMgpS8RrsxVQ2ji1ZFW3tpESAdmuvqhvJeLOXjQCHpBFI17fnpxOTlNfo5kE/0GovoJbWiOTUQAolWtZoL6oby2rW3xeCDgAzAvZ/nrlNP01TTTQqZuMN2XmFQCG6ov1DIRAkwkxUFNW0xIBBYChxohOXbsDyGSGCgCyXX1pCYHF542ABmje7Vh/cwT03KwfBem7bVb9LjsA1W1u/ayk6qsv6tuslO9GQ8C/CDQa9KUNy0m4auoXgpknZyqtWFPA7/g3CfiUGeL3AILNOFM4sG/fvrADePe7362+1Zjq4kUh0GRCLMoWtzOLAJ1myNeB+aOj5DpqKlenR+V79u/f70cAoeHUCFQhwM/KWY70ePAuMIk/pNmVVPcRKOD/INAvE/NySihTu8/BNWVJqju5a/c31D1w4MCu+++///isob67mKm9vhgGAe8AhsFxHloeh9Ihn5051jrcK3JE5TU9K6jrs7b794HYF1OCCDgAJDgomUnx9wGGsJKfACgAVOmjTJNPC6p0xGU7zzjjjCEfZWLdvu6JgANATwCHrq5XdbPXcvXsrNW0T3PxDqBKz9A7APYhHAhmaVXbLlswAg4ACwa8YXPajg/5CLDoHUAIWjg2CH24/PLL1aeGEFhsEQg4ACwC5fZtaFx2tK9aWUOPAEXOqDzJVCpqURj6sHHjRvWpRVWLzhsBD8q8Ee6nX48AfbTQsfUI0cS5JaNte5+2WXeIPvS1wfVLEHAAKAEmkWw5j1bnvmbJuav0NJGpqq+yYDMeAdQH5TtNCAEHgIQGIzJFK7bOAPqOk/Q1cW7JqE5kVqtL2Rz6sGPHjr76WjVu4WYIaJCaSVtq0Qho9Yy38X1skHMX7SiUJ5k+7dDZvQPog+CC6joALAjols1otWQA4M+D9SXpa+LcklGdPm3vxZuAIYht27ZtCH19bHHdAgQcAApASSBLzsLt8xMD2CN9cu4qlZJRnSrZurIn9uzZo48Bh9BX157LWyLgANASsAWLP4z2HhiwzSbf8msi09SkBx566CH2wZQoAg4AiQ5MZhZfodVBYJ8VVHWPyfTqeT/uvfIkozqxTNNr1b1v+/btfg24KWojyDkAjAB60ybxOvBQ/1JLzl21vZfTSkZ1mpoby0nXzk2bNoV/cYaPA+NyXyeCgANAIgMRm5F9H0Bjo08CYpGu19reF3mj8iTTtY24XrAdzn9E9t2GuMzXCSCgSZaAKTYhh4BWYAUAOWhOrNWtVveqSk1kquqzTLbKdvWlrp7LF4yAA8CCAW/RnJxGTtSiaqmonFsOGgsqTzJxWddr2a6+dNXjenNCwAFgTsAOqHYIJ5IDNnFuyahOl66ormzvosN1FoCAA8ACQO7YhFZkOZGcqqO6UE3OLd2xLuVJJi5rey1bZbt0t9Vj+Tkj4AAwZ4AHUC8nGmKsgnMXHchFeUMEANkq2weAwSrmgYAGah66rbMfAlo16UT7M1XK66p56tw4mdcqnf+R0KlMx0ZkI21WAFBeR5WuNi8EHADmhWx/vXIaOlHfl2nk7Pz/gLpeY2FWpgBQKremYnEGbXYAKMYmmVwHgGSGotSQ3Sh5tLS0XQGdu+oHP5v+bFiTVmkzbTcljIADQMKDk5nGLwMN8Tow1TEAVI05y7QDoHwX0s5lqC8ydbHBdRoiUDUZGqqw2DwRwOFcvJXu2xTf8qsac5YN9Sbgzsz2vja7/hwRqJoMc2zWqusQ4Kl89Lze91laz/NtHgFUp87UfLl2AMFm9oF9yQv5Pg0EHADSGIcyK+SEfQOA9C/yEUA2qw+ywWlCCDgAJDQYBaZofORMBSKtsvjfoKu2+Cwb6j9Gy2b1oZWhFl4MAh6cxeDctxU5U189daf8dY8IbdofyuY2bVq2JQIOAC0BG0lcztR3vFhfp/zx1lzXdY8ITbovG2VzkzqWGQkBDdZIzbvZGgR0eKaPAeWoNdVKi+MAUCQ0RACQjbJZfShqz3kjI+AAMPIA1DQv59FqSudSXk3VwuJ5PwLQNgUA2dzH3sJOOHM4BBwAhsNynproTH1fB6Z9i9gBsJ0h312gPtOcEHAAmBOwA6nV6tn3rTqtyjRLnwLEebpWGeWUx+u2NOTbi23btnwLBBwAWoA1oijfq9/Vs30FEx0CFqlTmWSLZJrk0dahvr/QpD3LdETAAaAjcAuuFm+p+zqnnLyoC1VlRfL5PNk21CNLXr/vB0bAAWBgQIdUp1dokfK79X1P1eWccvJ4i69rlUm2bXdU777M5sPUh7aKLL8YBBwAFoNz51bwLr3GSKfqXXXJOeXkRXpUJtkimSZ5wdbI9iZ1LDMCAppcIzTtJhsioNVZAaCvc8rJi5qvKiuSz+fJNtkq2/Nyvk8EAQeARAaiwgw5kZyqQrSySM5Z5eQqk2ylwopC2SrbK0RdNCYCDgBjot+u7aGcSk4eO6euVdbOskPS0iNbD5X4KkkEHACSHJYZo7Qay6nkZDNCDW6kR06ue1bVdVFZA9VTEdkmW6V3KuCLtBBwAEhrPKqskVNxzLo4lpxTTl7UlsokWyRTlkebNJ9ka5ms8xNBQAOWiDk2owABOTudKvyn3QKZNll62096WVfXKmujLy871H80zuv1/RwQcACYA6gDq5RzMgAM8X0ArfJFZh5TlNkyb8iXllo2bfG2CAz16y9t27V8ewQeRJWHwce2rzpTQwFAgYWFum69A8Bn/TPKcfPwzp07aStfAsqX+T4xBLwDSGxAKszp+wUbeWNVAFCZZCvMWVOkSHDf3XffTVtNS4CAA8ASDBJNxGq6F4kO1+RsXayXkxfVrSorko/zZNPODRs20FbTEiDgAJD4IPFdepBWZAWAPlYHJ4/f0Y+u+wQA2SQbabOCgsqcJoaAA0BiA1JijsZJztXFsRREpk7OwBIFFzatMsmWmFOYHWyCvmDjxz72MdlcKOzMNBDwIKUxDnVWyCEVAOrkq8r5D0LXjHuWpwBQVb+uLNh44oknyuY6eZePiMCaiTCiLW66HoFBAgCaKRp35g0WAOq7YokUECiaCCnYZRuKEVAA6DNudPKi/xBc94OhxRYdyg026RHgULavUkagz0RKuV+rZpue+RUAumyvVYcBoGjcmacdgGTb4Kg6wcYdO3bI5jY6LLtgBIomwoJNcHMNEJAz0bl4TWdTXoPqMyJNAsBMhQY3U5sOHDgQAsC2bdu62tegOYsMhYADwFBILkYPfxas7+vAfNuv6A3Quv8b2KSHexAA9NNlTeQtYwSMQB0CeK4O22ukJ4B3g0kHJknjv5J/GDWeyTaRTj8GZB6YZSTJTu4q/sLhD4JJTHfv2rXrhKw/eiSo657LR0TAO4ARwe/Q9OOoc39Wr+sWO37Wj00oezSIZcquZcv9u3fvpo2mJUHAAWBJBiozM/6mXVfL49N+rtJaqRkAij4daNPOzg9/+MN9H1HatGdZI7A+EMAuXI8Bn8525PsqduZFRdrW70XhuUQN6RHk7PpcXLOMJNnJXcXfbOu/L0s/nY2Ggkp26yRVBLwDSHVk1tolp9JHgdp2r5WszuGYF33tl3ld50OwBXEi2Hb55ZfL1mpLXDo6Al0HfHTD16EBGqu+p+zUE3/eL2ftcwag4Qi2bdy4UbYq32miCHigEh2YCrN2VJRVFcnRKaMAEMvHebFsLFN33dW2Or0unxMCDgBzAnaOavUI0MVJ9dhQ9NNfypNMmy7IFtnWpq5lR0TAAWBE8Fs2LceUk3UZO+mIV3uZoTzJKL9JGmzRGYBfA24CWRoyXSZRGpavXysUALjqdnFWIidnpw6t3spjeRuiDUGHAkCbypYdFwEHgHHxb9O6nJ0HbV1/cks6ipxdeZJpYxtl9+KjwHAI6O8BtIVuPHkHgPGwb9uyHJM7gL4v25R9DNjWplh+z969e8PuBB8Dyta43NcJIuAAkOCg1Jj0EMrDz27XyBUVyzG12scyypNMXNbk+kEQbTMtEQIOAEs0WJmp8evAbZ1V8nL2ojMAyTRFRvI7t2/f3ndn0rRNyw2EgAPAQEAuSg1+wXeIf72lAEDnlQMrr21XVH/npk2bhvjXZW3bt3wPBBwAeoC3yKq5nwfv+jZg1Ym/AoBk2nZPNrG+gkJbHZZfMAIOAAsGvGdzGi99FNjV0eTsrC8dymtrYqivjwD9c+Bt4RtXXhNqXCvcelMEtDorADStl5crcvaivHy9qvtgk38OvAqi9MqKfhoqPSttUR4BBQAFhHx52b3k5exa/SmvPMmU6cjnS1425ct9nzAC3gEkPDgFpslh9aUbOV+BaGWWnD0WKsqLy8uugw14BAg2+TXgMpjSzPcOIM1xqbNKB25dA7icXQGF7Smvru18ebABAUA25ct9nzACXSdQwl1aadPksNxu6yM35bXpeNGbgF0CwEF8OsH/XLzvyCOPDI8Al156aRd72thu2QERcAAYEMwFqJJz3Yu2Hu3Qnh4ZgrPzo0VypkdBQTJt1NMW2kSSvsmd/yaNgANA0sMzaxydFXQE0h+g5P1Z6YFZqUZ3M/8glDpRq8sOQG2/nzZltjkANBoCCxmBDgjAyXTodiyubwGT9k+S2r+Suw2ST1bzvAYzjySZyV35X8nRhmOpC2mX3YPMcDoCAt4BjAB6nyazXcCTkHLb/WbwE2COY5uVl6t9PPZtdwBsi3XY9ptpC5yfNrWxAVVNYyMQT4KxbXH7DRGAo3H1pcPdiCrvzappO16lRSs0A0D8PwDy/yugSgfL1NZ7aUNmy/66Si43AkZgIAS03UZ6FPh6MKnufwXo9/53QvapMoXXYOaRJDO5W/tXbbDNo6gDqQKLVDo1AkZg3gjA8cIODukGcJP/6yfnfhDy+h9+dGD+z0HmkSQzuZv9qzK2tYH9Q+pd5LwHeo76PXhzBHfeqrH9pkPyUeAraOs9WXvanlc1H2/5KZd/JCirK93vYZtZ28orq+N8I2AE5okAHJGfDz4JfA2YpG365O7QX63gjyHrFNnEazDzSJKZ3B36K51sg2152y8Alzj1DmCJBy8yHQvy4TyEewt4N5grfNWJPMc9/tw//6kAimeIuqiTut+SteUAMAPRct44ACznuM1YDYfUo8A3UfCurLBqa972EUC63oW2vskdANucMcI3RsAIjIuAtuVIrwSTtG2f3B3a3jNgnCdreQ3W1l+p6kjHlZRHpld+AbcCqXcAKzCIURfknH+MPH45p+xRgHL5RwDVjdSFxwjqoC7qJBXJTUr8d+kQcABYuiErNzh6FNgOqXdmkvFWPXbefACQ4lhGdd8J3dux+nvrL5ScGoFUEYCjhsCO9JNgkrbxvNYW/w2yH3lvYAFIZbxWnU9SDvdeLATYCqUe1BUazIKuvA15PwTHjwL6dKBoB6AynfqzLnWYVhQBB4AVHNjoUeAudO8dWRfl3Oqxvv/P+/ia95J9B3TdhdXfW3+isoLkALCCg8ouwXH5hSH+dsBHcHsFmGPNdwXk3GU7AMpQ9grWzXT4iz4AZBXJAWAVR/VQn+Tsb0fW98B8FNDBXlEAYBllKMs6JOmY3PnvSiHgALBSwznbGazgWMDD9v37KLksK5VDFwUAlV2Gut/P6ipvVrnvVgIBB4CVGMbyTsCR9SjwcUh9CBy+wou0KACw7EOo83Fv/YHEOiAHgHUwyOiiVvE/wfW3si4rEPBW1yyjDEl1Jnf+u5IIOACs5LDOdip6FPgxSt6alR4TSen6rZD9sbf+ETK+NAKrggAdm31BegWYnw4E4jXzeIM0yExK/NcIGIGVQQDOHV7zRXoqWIeCdPrLmMeOIg0yK9Npd6QSAQ92JTyrVxg5+HHonf65CH/W+xH2lo8LTE1GwAisKAIMAlEgCKt+fL+i3Xa3jIAREAKxw8fXKndqBIyAETACRsAIGAEjYASMgBEwAkbACBgBI2AEjIARMAJGwAgYASNgBIyAETACRsAIGAEjYASMgBEwAkbACBgBI2AEjIARMAJGwAgYASNgBIyAETACRsAIGAEjYASMgBEwAkbACBgBI2AEjIARMAJGwAgYASNgBIyAETACRsAIGAEjYASMgBEwAkbACBgBI2AEjIARMAJGwAgYASNgBIyAETACRsAIGAEjYASMgBEwAkbACBgBI2AEjIARMAJGwAgYASNgBIyAETACRsAIGAEjYASMgBEwAkbACBgBI2AEjIARWIcI/D86D/v+eOmisgAAAABJRU5ErkJggg==" alt="" decoding="sync"><span>Tasty Studios · intern</span></div>
+    <h1><span>Daten</span><span><em>wege</em></span></h1>
+    <p class="satz">Wer mit welchem Werkzeug arbeitet und wo die Daten liegen. Stand 28. November 2026. Ein Klick auf eine Karte zeigt alle Angaben dazu.</p>
+    <div class="leiste">
+      <div class="wahl" role="tablist">
+        <div class="schieber"></div>
+        <button class="an" data-ansicht="intern" role="tab">Intern</button>
+        <button data-ansicht="kunden" role="tab">Für Kunden</button>
+      </div>
+      <div class="legende">
+        <span><svg viewBox="0 0 34 8"><line x1="0" y1="4" x2="34" y2="4" stroke="#3ddc97" stroke-width="2"/></svg>läuft</span>
+        <span><svg viewBox="0 0 34 8"><line x1="0" y1="4" x2="34" y2="4" stroke="#e2ae68" stroke-width="2" stroke-dasharray="7 7"/></svg>geplant</span>
+        <span><svg viewBox="0 0 34 8"><line x1="0" y1="4" x2="34" y2="4" stroke="#ff6b6b" stroke-width="2" stroke-dasharray="2 6"/></svg>offen, Entscheidung fehlt</span>
+        <span><svg viewBox="0 0 34 8"><line x1="0" y1="4" x2="34" y2="4" stroke="#7d8597" stroke-width="2" stroke-dasharray="1 5"/></svg>heute, wird ersetzt</span>
+      </div>
+    </div>
+    <div class="zahlen" id="zahlen"></div>
+    <p class="hinweis" id="hinweis">Heute sind alle Kunden-Werkzeuge Vorführungen und speichern nur im Browser. Die Karte zeigt den geplanten Aufbau nach einer Zusage, nur für uns. Die Daten der Werkzeuge liegen dann auf Konten des Hauses. Ausnahme heute: Der Besuchs-Melder schickt an ntfy.sh und geojs.io. Rot heisst: Entscheidung fehlt.</p>
+  </header>
+
+  <section class="karte" id="karte">
+    <svg class="linien" id="linien"></svg>
+    <div class="spalten">
+      <div class="spalte"><h2><span id="t0">Aufgaben</span><span id="c0"></span></h2><div class="stapel" id="s0"></div></div>
+      <div class="spalte"><h2><span>Unsere Werkzeuge</span><span id="c1"></span></h2><div class="stapel" id="s1"></div></div>
+      <div class="spalte"><h2><span>Wo die Daten liegen</span><span id="c2"></span></h2><div class="stapel" id="s2"></div></div>
+    </div>
+  </section>
+
+  <section class="ausgaben" id="ausgaben">
+    <div class="aus-kopf">
+      <div><h2>Ausgaben im Monat</h2><p>Grob, als Überblick, Stand 30. November 2026. Die veranschlagten Ausgaben stehen laufend im Sales Cockpit.</p></div>
+      <div class="aus-summe"><b id="ausSumme"></b><small>im Monat zum Start</small></div>
+    </div>
+    <div id="ausListe"></div>
+  </section>
+
+  <footer class="fuss"><span>Tasty Studios · Datenwege</span><span class="mono">Sicherung: ~/Sicherung · jede Nacht 03:15, wenn der Mac an ist (aus dem Ruhezustand holt sie nach)</span></footer>
+</div>
+</main>
+
+<div class="schleier" id="schleier"></div>
+<aside class="tafel" id="tafel" aria-hidden="true"><button class="zu" id="zu" aria-label="Schliessen">×</button><div id="tafelInhalt"></div></aside>
+
+<script>
+const LOGO = {"claude": "m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z", "meta": "M6.915 4.03c-1.968 0-3.683 1.28-4.871 3.113C.704 9.208 0 11.883 0 14.449c0 .706.07 1.369.21 1.973a6.624 6.624 0 0 0 .265.86 5.297 5.297 0 0 0 .371.761c.696 1.159 1.818 1.927 3.593 1.927 1.497 0 2.633-.671 3.965-2.444.76-1.012 1.144-1.626 2.663-4.32l.756-1.339.186-.325c.061.1.121.196.183.3l2.152 3.595c.724 1.21 1.665 2.556 2.47 3.314 1.046.987 1.992 1.22 3.06 1.22 1.075 0 1.876-.355 2.455-.843a3.743 3.743 0 0 0 .81-.973c.542-.939.861-2.127.861-3.745 0-2.72-.681-5.357-2.084-7.45-1.282-1.912-2.957-2.93-4.716-2.93-1.047 0-2.088.467-3.053 1.308-.652.57-1.257 1.29-1.82 2.05-.69-.875-1.335-1.547-1.958-2.056-1.182-.966-2.315-1.303-3.454-1.303zm10.16 2.053c1.147 0 2.188.758 2.992 1.999 1.132 1.748 1.647 4.195 1.647 6.4 0 1.548-.368 2.9-1.839 2.9-.58 0-1.027-.23-1.664-1.004-.496-.601-1.343-1.878-2.832-4.358l-.617-1.028a44.908 44.908 0 0 0-1.255-1.98c.07-.109.141-.224.211-.327 1.12-1.667 2.118-2.602 3.358-2.602zm-10.201.553c1.265 0 2.058.791 2.675 1.446.307.327.737.871 1.234 1.579l-1.02 1.566c-.757 1.163-1.882 3.017-2.837 4.338-1.191 1.649-1.81 1.817-2.486 1.817-.524 0-1.038-.237-1.383-.794-.263-.426-.464-1.13-.464-2.046 0-2.221.63-4.535 1.66-6.088.454-.687.964-1.226 1.533-1.533a2.264 2.264 0 0 1 1.088-.285z", "github": "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12", "googlesheets": "M11.318 12.545H7.91v-1.909h3.41v1.91zM14.728 0v6h6l-6-6zm1.363 10.636h-3.41v1.91h3.41v-1.91zm0 3.273h-3.41v1.91h3.41v-1.91zM20.727 6.5v15.864c0 .904-.732 1.636-1.636 1.636H4.909a1.636 1.636 0 0 1-1.636-1.636V1.636C3.273.732 4.005 0 4.909 0h9.318v6.5h6.5zm-3.273 2.773H6.545v7.909h10.91v-7.91zm-6.136 4.636H7.91v1.91h3.41v-1.91z", "instagram": "M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077", "brevo": "M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zM7.2 4.8h5.747c2.34 0 3.895 1.406 3.895 3.516 0 1.022-.348 1.862-1.09 2.588C17.189 11.812 18 13.22 18 14.785c0 2.86-2.64 5.016-6.164 5.016H7.199v-15zm2.085 1.952v5.537h.07c.233-.432.858-.796 2.249-1.226 2.039-.659 3.037-1.52 3.037-2.655 0-.998-.766-1.656-1.924-1.656H9.285zm4.87 5.266c-.766.385-1.67.748-2.76 1.11-1.229.387-2.11 1.386-2.11 2.407v2.315h2.365c2.387 0 4.149-1.34 4.149-3.155 0-1.067-.625-2.087-1.645-2.677z", "mailchimp": "M11.267 0C6.791-.015-1.82 10.246 1.397 12.964l.79.669a3.88 3.88 0 0 0-.22 1.792c.084.84.518 1.644 1.22 2.266.666.59 1.542.964 2.392.964 1.406 3.24 4.62 5.228 8.386 5.34 4.04.12 7.433-1.776 8.854-5.182.093-.24.488-1.316.488-2.267 0-.956-.54-1.352-.885-1.352-.01-.037-.078-.286-.172-.586-.093-.3-.19-.51-.19-.51.375-.563.382-1.065.332-1.35-.053-.353-.2-.653-.496-.964-.296-.311-.902-.63-1.753-.868l-.446-.124c-.002-.019-.024-1.053-.043-1.497-.014-.32-.042-.822-.197-1.315-.186-.668-.508-1.253-.911-1.627 1.112-1.152 1.806-2.422 1.804-3.511-.003-2.095-2.576-2.729-5.746-1.416l-.672.285A678.22 678.22 0 0 0 12.7.504C12.304.159 11.817.002 11.267 0zm.073.873c.166 0 .322.019.465.058.297.084 1.28 1.224 1.28 1.224s-1.826 1.013-3.52 2.426c-2.28 1.757-4.005 4.311-5.037 7.082-.811.158-1.526.618-1.963 1.253-.261-.218-.748-.64-.834-.804-.698-1.326.761-3.902 1.781-5.357C5.834 3.44 9.37.867 11.34.873zm3.286 3.273c.04-.002.06.05.028.074-.143.11-.299.26-.413.414a.04.04 0 0 0 .031.064c.659.004 1.587.235 2.192.574.041.023.012.103-.034.092-.915-.21-2.414-.369-3.97.01-1.39.34-2.45.863-3.224 1.426-.04.028-.086-.023-.055-.06.896-1.035 1.999-1.935 2.987-2.44.034-.018.07.019.052.052-.079.143-.23.447-.278.678-.007.035.032.063.062.042.615-.42 1.684-.868 2.622-.926zm3.023 3.205l.056.001a.896.896 0 0 1 .456.146c.534.355.61 1.216.638 1.845.015.36.059 1.229.074 1.478.034.571.184.651.487.751.17.057.33.098.563.164.706.198 1.125.4 1.39.658.157.162.23.333.253.497.083.608-.472 1.36-1.942 2.041-1.607.746-3.557.935-4.904.785l-.471-.053c-1.078-.145-1.693 1.247-1.046 2.201.417.615 1.552 1.015 2.688 1.015 2.604 0 4.605-1.111 5.35-2.072a.987.987 0 0 0 .06-.085c.036-.055.006-.085-.04-.054-.608.416-3.31 2.069-6.2 1.571 0 0-.351-.057-.672-.182-.255-.1-.788-.344-.853-.891 2.333.72 3.801.039 3.801.039a.072.072 0 0 0 .042-.072.067.067 0 0 0-.074-.06s-1.911.283-3.718-.378c.197-.64.72-.408 1.51-.345a11.045 11.045 0 0 0 3.647-.394c.818-.234 1.892-.697 2.727-1.356.281.618.38 1.299.38 1.299s.219-.04.4.073c.173.106.299.326.213.895-.176 1.063-.628 1.926-1.387 2.72a5.714 5.714 0 0 1-1.666 1.244c-.34.18-.704.334-1.087.46-2.863.935-5.794-.093-6.739-2.3a3.545 3.545 0 0 1-.189-.522c-.403-1.455-.06-3.2 1.008-4.299.065-.07.132-.153.132-.256 0-.087-.055-.179-.102-.243-.374-.543-1.669-1.466-1.409-3.254.187-1.284 1.31-2.189 2.357-2.135.089.004.177.01.266.015.453.027.85.085 1.223.1.625.028 1.187-.063 1.853-.618.225-.187.405-.35.71-.401.028-.005.092-.028.215-.028zm.022 2.18a.42.42 0 0 0-.06.005c-.335.054-.347.468-.228 1.04.068.32.187.595.32.765.175-.02.343-.022.498 0 .089-.205.104-.557.024-.942-.112-.535-.261-.872-.554-.868zm-3.66 1.546a1.724 1.724 0 0 0-1.016.326c-.16.117-.311.28-.29.378.008.032.031.056.088.063.131.015.592-.217 1.122-.25.374-.023.684.094.923.2.239.104.386.173.443.113.037-.038.026-.11-.031-.204-.118-.192-.36-.387-.618-.497a1.601 1.601 0 0 0-.621-.129zm4.082.81c-.171-.003-.313.186-.317.42-.004.236.131.43.303.432.172.003.314-.185.318-.42.004-.236-.132-.429-.304-.432zm-3.58.172c-.05 0-.102.002-.155.008-.311.05-.483.152-.593.247-.094.082-.152.173-.152.237a.075.075 0 0 0 .075.076c.07 0 .228-.063.228-.063a1.98 1.98 0 0 1 1.001-.104c.157.018.23.027.265-.026.01-.016.022-.049-.01-.1-.063-.103-.311-.269-.66-.275zm2.26.4c-.127 0-.235.051-.283.148-.075.154.035.363.246.466.21.104.443.063.52-.09.075-.155-.035-.364-.246-.467a.542.542 0 0 0-.237-.058zm-11.635.024c.048 0 .098 0 .149.003.73.04 1.806.6 2.052 2.19.217 1.41-.128 2.843-1.449 3.069-.123.02-.248.029-.374.026-1.22-.033-2.539-1.132-2.67-2.435-.145-1.44.591-2.548 1.894-2.811.117-.024.252-.04.398-.042zm-.07.927a1.144 1.144 0 0 0-.847.364c-.38.418-.439.988-.366 1.19.027.073.07.094.1.098.064.008.16-.039.22-.2a1.2 1.2 0 0 0 .017-.052 1.58 1.58 0 0 1 .157-.37.689.689 0 0 1 .955-.199c.266.174.369.5.255.81-.058.161-.154.469-.133.721.043.511.357.717.64.738.274.01.466-.143.515-.256.029-.067.005-.107-.011-.125-.043-.053-.113-.037-.18-.021a.638.638 0 0 1-.16.022.347.347 0 0 1-.294-.148c-.078-.12-.073-.3.013-.504.011-.028.025-.058.04-.092.138-.308.368-.825.11-1.317-.195-.37-.513-.602-.894-.65a1.135 1.135 0 0 0-.138-.01z", "notion": "M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z", "anthropic": "M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.5409Zm-.3712 10.2232 2.2914-5.9456 2.2914 5.9456Z", "googlechrome": "M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z", "apple": "M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701", "icloud": "M13.762 4.29a6.51 6.51 0 0 0-5.669 3.332 3.571 3.571 0 0 0-1.558-.36 3.571 3.571 0 0 0-3.516 3A4.918 4.918 0 0 0 0 14.796a4.918 4.918 0 0 0 4.92 4.914 4.93 4.93 0 0 0 .617-.045h14.42c2.305-.272 4.041-2.258 4.043-4.589v-.009a4.594 4.594 0 0 0-3.727-4.508 6.51 6.51 0 0 0-6.511-6.27z"};
+const TASTY = "data:image/png;base64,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";
+const FARBE = {github:'#181717',notion:'#000000',googlesheets:'#34A853',icloud:'#3693F3',meta:'#0467DF',instagram:'#FF0069',claude:'#D97757',anthropic:'#191919',brevo:'#0B996E',mailchimp:'#241C15',apple:'#000000',googlechrome:'#4285F4'};
+const ST = {laeuft:'#3ddc97',geplant:'#e2ae68',offen:'#ff6b6b',ersetzt:'#7d8597'};
+const STNAME = {laeuft:'läuft',geplant:'geplant',offen:'offen, Entscheidung fehlt',ersetzt:'heute, wird ersetzt'};
+
+/* eigene Zeichen für unsere Werkzeuge (Linien, 24er Raster) */
+const ZEICHEN = {
+  vorlage:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5l2.2 2.2L21 15"/>',
+  cockpit:'<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.4"/>',
+  auge:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  suche:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  muenze:'<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/><path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
+  wolke:'<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-1 8.5z"/>',
+  ordner:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  feder:'<path d="M20 4c-7 0-12 5-13 12l-2 4"/><path d="M8 13h6"/><path d="M20 4c0 6-3 10-9 11"/>',
+  welt:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+  chat:'<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+  buch:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+  druck:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  post:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/>',
+  kurve:'<path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/>',
+  karte:'<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  daten:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+  stift:'<path d="M15 4l5 5L9 20H4v-5z"/><path d="M13 6l5 5"/>',
+  leute:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/>',
+  handy:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/><path d="M9 7h6M9 10h6"/>',
+  haus:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  sticker:'<path d="M4 4h16v9l-7 7H4z"/><path d="M20 13h-5a2 2 0 0 0-2 2v5"/>'
+};
+const logo = (k,w=22) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}"><path fill="${FARBE[k]||'#000'}" d="${LOGO[k]}"/></svg>`;
+const zeichen = k => `<svg viewBox="0 0 24 24">${ZEICHEN[k]}</svg>`;
+function chipHTML(n){
+  if(n.marke==='tasty') return `<div class="chip eigen"><img src="${TASTY}" alt="" decoding="sync"></div>`;
+  if(n.person) return `<div class="chip person">${n.person}</div>`;
+  if(n.logos) return `<div class="chip doppel">${n.logos.map(k=>logo(k,18)).join('')}</div>`;
+  if(n.logo) return `<div class="chip">${logo(n.logo)}</div>`;
+  return `<div class="chip eigen">${zeichen(n.zeichen)}</div>`;
+}
+
+/* ---------- Inhalte ---------- */
+const ANSICHT = {
+intern:{
+  gruppen:[['bau','Bau'],['betrieb','Betrieb & Kosten'],['vertrieb','Vertrieb'],['marketing','Marketing & Newsletter'],['orga','Organisation']],
+  reihe:['bau','claude','vertrieb','social','newsletter','abo',
+         'werkbank','projekte','cloudstart','kette','tastyweb','cockpit','kosten','kundenfinder','sales','melder','feeds','imprimerie','hub','zentrale','backoffice',
+         'github','icloud','sheets','notion','ionos','cloudflare','meta','nl','postfach','ntfy','geojs','vercel'],
+  gruppe:{werkbank:'bau',projekte:'bau',cloudstart:'bau',kette:'bau',tastyweb:'bau',cockpit:'betrieb',kosten:'betrieb',kundenfinder:'vertrieb',sales:'vertrieb',melder:'vertrieb',feeds:'marketing',imprimerie:'marketing',hub:'marketing',zentrale:'orga',backoffice:'orga'},
+  zahlen:[['10','Ordner jede Nacht auf GitHub gesichert'],['03:15','Uhr läuft die Sicherung'],['0 €','laufende Kosten für die Sicherung'],['300','Newsletter-Mails am Tag mit Brevo, kostenlos']],
+  knoten:[
+    {id:'bau',s:0,zeichen:'stift',n:'Backoffice, Bau & Technik',z:'Robert · Backoffice, Websites, Werkbänke, Werkzeuge',st:'laeuft',
+      wer:'Robert, mit Claude. Robert kümmert sich um das Backoffice.',wo:'Projektordner auf dem Mac, vor allem ~/Desktop/Website-Projekte.',sich:'Interne Werkzeuge: GitHub, jede Nacht. Website-Projekte: iCloud-Abgleich.'},
+    {id:'vertrieb',s:0,zeichen:'leute',n:'Vertrieb & Kundengespräche',z:'Anna · mögliche Kunden finden, Gespräche dokumentieren',st:'laeuft',
+      wer:'Anna sucht mögliche Kunden und dokumentiert, mit welchem Kunden wie gesprochen wurde.',wo:'Häuser ohne Vertrag, Konditionen und Annas Gesprächsnotizen im Sales Cockpit der Zentrale. Kunden mit Vertrag im Werkzeug «Kunden» der Zentrale.',sich:'Die Daten liegen auf dem IONOS-Server. Der Mac holt alle drei Stunden eine Kopie.'},
+    {id:'social',s:0,zeichen:'handy',n:'Social Media & Kommunikation',z:'Anna · Instagram-Feed, LinkedIn-Beiträge, Kommunikation nach aussen, Markenaufbau',st:'laeuft',
+      wer:'Anna.',wo:'Instagram-Beiträge in den Feeds (Apps & Tools). Planung im Social Cockpit der Zentrale, LinkedIn-Entwürfe im Werkzeug «Beiträge» der Zentrale. In Notion liegt ein LinkedIn-Planer, zuletzt am 10.08.2026 bearbeitet. Veröffentlichen über die Meta Business Suite ist geplant.',sich:'Die Feeds sind noch nicht gesichert. Die Daten der Zentrale holt der Mac alle drei Stunden vom Server.'},
+    {id:'newsletter',s:0,zeichen:'post',n:'Newsletter',z:'Anna · schreiben, gestalten, verschicken',st:'geplant',
+      wer:'Anna.',wo:'Liste und Versand bei Brevo. In der Zentrale gibt es «Post aus dem Studio»: Newsletter schreiben, Empfängerlisten pflegen, Versand vorbereiten. Welches Werkzeug den Newsletter für Brevo baut, ist nicht festgelegt.',sich:'Der Dienst sichert Liste und Einwilligungen.'},
+    {id:'claude',s:0,logo:'claude',n:'Claude',z:'baut in Roberts Auftrag, lokal und in der Cloud',st:'laeuft',
+      wer:'Claude-Chats am Mac und Cloud-Sitzungen.',wo:'Arbeitet in den Projektordnern und in GitHub-Ordnern (Cloud-Sitzungen).',sich:'Was Claude baut, liegt in den gesicherten Ordnern.'},
+    {id:'abo',s:0,zeichen:'post',n:'Interessenten',z:'tragen sich für den Newsletter ein',st:'laeuft',
+      wer:'Besucher der Tasty-Hub-Seite.',wo:'Klicken auf «In den Newsletter eintragen».',sich:'Heute gibt es keine Liste. Jede Anmeldung ist eine einzelne Mail.'},
+
+    {id:'werkbank',s:1,zeichen:'vorlage',n:'Werkbank-Kit & Prüfskript',z:'Vorlagen und Prüfung jeder Seite',st:'laeuft',
+      wer:'Robert und Claude.',wo:'_Werkbank-Kit und _Werkzeuge (mit den Daten aller Häuser).',sich:'GitHub: sicherung-werkbank-kit, sicherung-werkzeuge. Jede Nacht 03:15.'},
+    {id:'projekte',s:1,zeichen:'ordner',n:'Website-Projekte',z:'Websites, Werkbänke, Kunden-Werkzeuge',st:'laeuft',
+      wer:'Robert und Claude.',wo:'~/Desktop/Website-Projekte auf dem Mac.',sich:'iCloud gleicht den Schreibtisch ab. Gelöschtes verschwindet auch dort, nach 30 Tagen endgültig. Entwürfe für Kunden liegen auf GitHub Pages.'},
+    {id:'kette',s:1,zeichen:'welt',n:'Kette-Server',z:'zeigt alle Projekte lokal auf Port 8978',st:'laeuft',
+      wer:'Robert und Claude.',wo:'_Kette in Website-Projekte, läuft auf dem Mac.',sich:'GitHub: sicherung-kette. Jede Nacht 03:15.'},
+    {id:'tastyweb',s:1,marke:'tasty',n:'Agentur-Seite',z:'tastyrob123.github.io/tastystudios',st:'laeuft',
+      wer:'Robert und Claude.',wo:'~/github-umzug/tastystudios auf dem Mac, online auf GitHub Pages (seit 27.11.2026).',sich:'Jeder Stand liegt im öffentlichen GitHub-Ordner tastystudios. Die nächtliche Sicherung sichert noch den alten Ordner ~/tastystudios.'},
+    {id:'cockpit',s:1,zeichen:'cockpit',n:'Cockpit',z:'Betrieb und Wartung der Häuser',st:'laeuft',
+      wer:'Robert.',wo:'Dateien in ~/Dienste/_Cockpit, ausserhalb des iCloud-Abgleichs (seit 28.11.2026). Täglicher Prüflauf um 06:00 Uhr auf dem Mac. Die Ansicht auf Port 8995 wird von Hand gestartet.',sich:'GitHub: sicherung-cockpit. Jede Nacht 03:15.'},
+    {id:'melder',s:1,zeichen:'auge',n:'Melder & Besuche',z:'wer Entwürfe und Werkbänke öffnet',st:'laeuft',
+      wer:'Robert liest. Die Besucher der Entwürfe liefern die Daten.',wo:'besuch.js auf jeder Seite schickt jeden Aufruf an ntfy.sh und fragt den Ort über die IP bei geojs.io ab. Der Mac holt die Meldungen alle zwei Minuten bei ntfy.sh ab und schickt über Mail.app eine Mail an Roberts Postfach. _Besuche läuft über tasty-besuche.vercel.app.',sich:'Programme liegen seit 28.11.2026 in ~/Dienste, ausserhalb des iCloud-Abgleichs. GitHub: sicherung-melder und sicherung-besuche. Die drei Schlüssel-Dateien bleiben nur auf dem Mac. Die Meldungen selbst liegen bei ntfy.sh.'},
+    {id:'kundenfinder',s:1,zeichen:'suche',n:'Kundenfinder',z:'sucht mögliche Kunden',st:'laeuft',
+      wer:'Anna.',wo:'Dateien in _Kundenfinder (rund 30\'000 Dateien).',sich:'GitHub: sicherung-kundenfinder. Ob die Kontakte nach Notion gehen, ist nicht entschieden.'},
+    {id:'kosten',s:1,zeichen:'muenze',n:'Kosten-Wache',z:'meldet jede Zusatzkost um 9 und 19 Uhr',st:'laeuft',
+      wer:'Robert.',wo:'~/Kosten-Wache. Die Wache liest um 9 und 19 Uhr den Verbrauch bei Vercel. Die Übersicht auf localhost:8996 liest dazu eine Kopie des Finanz-Sheets.',sich:'GitHub: sicherung-kosten-wache.'},
+    {id:'cloudstart',s:1,zeichen:'wolke',n:'Cloud-Start',z:'startet und bewacht Cloud-Sitzungen',st:'laeuft',
+      wer:'Robert und Claude.',wo:'~/Cloud-Start.',sich:'GitHub: sicherung-cloud-start. Der Ordner «klone» (15 GB) bleibt draussen, er besteht aus Kopien, die schon auf GitHub liegen.'},
+    {id:'sales',s:1,zeichen:'karte',n:'Sales Cockpit',z:'Häuser, Konditionen, Unterlagen',st:'laeuft',
+      wer:'Vertrieb.',wo:'Werkzeug der Zentrale. Gespräche, Besuche und Memos liegen auf dem IONOS-Server. Im Browser liegen nur drei Einstellungen der Ansicht. Eine Lesefassung liegt öffentlich auf GitHub Pages (tastyrob123.github.io/sales-cockpit).',sich:'Der Mac holt die Daten alle drei Stunden vom Server nach Apps & Tools/zentrale-server-sicherung.'},
+    {id:'feeds',s:1,zeichen:'handy',n:'Feeds',z:'Tasty Hub, Tasty Studios, Tasty World',st:'laeuft',
+      wer:'Social Media.',wo:'Apps & Tools. Beiträge als Dateien (feed.json, Ordner posts).',sich:'Noch nicht gesichert.'},
+    {id:'imprimerie',s:1,zeichen:'feder',n:'Imprimerie',z:'Newsletter und Drucksachen gestalten',st:'offen',
+      wer:'Nicht festgelegt.',wo:'Die Imprimerie gibt es heute nur in Kundenprojekten (Carlton-Europe, Schäfli). Für Tasty Studios selbst gibt es keinen Ordner. In der Zentrale stehen «Post aus dem Studio» und «Drucksachen».',sich:'Offen: Welches Werkzeug baut den Newsletter von Tasty Studios für Brevo?'},
+    {id:'backoffice',s:1,logo:'notion',n:'Notion-Backoffice',z:'von uns in Notion gebaut: Abläufe, Wissen, Zahlen, Team',st:'laeuft',
+      wer:'Robert. Anna hat heute keinen Zugang zum Arbeitsbereich.',wo:'Arbeitsbereich «Notion von Robert Reff».',sich:'Seitenverlauf in Notion, wie weit zurück hängt vom Tarif ab. Eine eigene Sicherung gibt es nicht. Ob Notion die Ablage für Kunden, Aufgaben und Redaktionsplan wird (zwei Plätze, rund 18 € im Monat), ist nicht entschieden.'},
+    {id:'hub',s:1,zeichen:'welt',n:'Tasty Hub Website',z:'Masterclass-Seite mit Newsletter-Knopf',st:'laeuft',
+      wer:'Interessenten.',wo:'Tasty Hub Website, online auf GitHub Pages.',sich:'Online öffnet der Knopf eine Mail an robert@tasty-studios.de. Auf dem Mac ist das Anmeldeformular von Brevo auf allen vier Seiten eingebaut, online geht es auf Roberts Wort. Dann schreibt jede Anmeldung direkt in die Liste bei Brevo. Notion bekommt die Adressen nicht.'},
+    {id:'zentrale',s:1,marke:'tasty',n:'Zentrale',z:'16 interne Werkzeuge an einem Ort',st:'laeuft',
+      wer:'Robert und Anna. Jedes der 16 Werkzeuge ist für beide freigegeben.',wo:'Läuft auf dem IONOS-Server, geöffnet wird sie über eine feste Adresse bei Cloudflare. Werkzeuge: Website bearbeiten, Kunden, Wer hat den Entwurf geöffnet, Haus-Check, Angebot, Kunden-Übersicht, Beiträge, KI-Check, Post aus dem Studio, Markenbuch, Marke & Vision, Sales Cockpit, Social Cockpit, Drucksachen, Portfolio, Preise. Quelle auf dem Mac: Apps & Tools/tasty-intern-fertig.',sich:'Der Mac holt die Daten alle drei Stunden vom Server nach Apps & Tools/zentrale-server-sicherung. Der Ordner liegt auf dem Schreibtisch und wird nur über iCloud abgeglichen, auf GitHub ist er nicht gesichert. Eine Lesefassung liegt öffentlich auf GitHub Pages (tastyrob123.github.io/zentrale).'},
+
+    {id:'github',s:2,logo:'github',n:'GitHub',z:'Sicherung jede Nacht, Entwürfe online',st:'laeuft',
+      wer:'Zehn Ordner der internen Werkzeuge. Dazu online: Entwürfe, Agentur-Seite, Tasty Hub Website und die Lesefassungen von Zentrale und Sales Cockpit.',wo:'Zehn nicht öffentliche Ordner «sicherung-…», dazu GitHub Pages für Entwürfe. Pages läuft kostenlos nur aus öffentlichen Ordnern.',sich:'Jeder Stand einzeln abrufbar. Kostenlos.'},
+    {id:'icloud',s:2,logo:'icloud',n:'iCloud',z:'gleicht den Schreibtisch ab',st:'laeuft',
+      wer:'Website-Projekte und Apps & Tools, darin die Kopie der Zentrale-Daten.',wo:'iCloud Drive, Schreibtisch.',sich:'Gleicht ab und lagert Dateien vom Mac aus (am 20.11.2026 aufgetreten). Gelöschtes verschwindet auch dort, nach 30 Tagen endgültig.'},
+    {id:'notion',s:2,logo:'notion',n:'Notion',z:'Backoffice, Aufgaben, LinkedIn-Planer',st:'laeuft',
+      wer:'Robert. Mitglieder sind zwei Konten von Robert, Anna ist nicht dabei.',wo:'Arbeitsbereich «Notion von Robert Reff».',sich:'Seitenverlauf je nach Notion-Tarif, keine eigene Sicherung. Finanzen kommen nie hierher.'},
+    {id:'sheets',s:2,logo:'googlesheets',n:'Google Sheets',z:'Finanzen',st:'laeuft',
+      wer:'Robert. Die Kosten-Übersicht liest eine Kopie.',wo:'Sheet «Finanzen — Robert Reff».',sich:'Google sichert selbst, mit Versionsverlauf.'},
+    {id:'postfach',s:2,zeichen:'post',n:'Postfach robert@',z:'heute: jede Anmeldung als einzelne Mail',st:'ersetzt',
+      wer:'Interessenten über den Newsletter-Knopf.',wo:'Mails an robert@tasty-studios.de.',sich:'Keine Liste, kein Nachweis der Einwilligung, keine Abmeldung. Wird durch den Newsletter-Dienst ersetzt.'},
+    {id:'nl',s:2,logo:'brevo',n:'Brevo',z:'Newsletter-Dienst, kostenlos: Liste, Versand, Abmeldung',st:'geplant',
+      wer:'Anna verschickt, Interessenten melden sich an.',wo:'Konto von Tasty Studios bei Brevo, kostenlose Stufe (entschieden 27.11.2026): bis 300 Mails am Tag, bis 100\'000 Adressen. Konto, Liste «Tasty Hub Newsletter» und Anmeldeformular sind angelegt.',sich:'Brevo gibt die Bestätigungsmail an neue Abonnenten (Double-Opt-in) erst frei, wenn Robert im Konto seine Telefonnummer bestätigt hat. Dann speichert der Dienst den Nachweis der Einwilligung und trägt Abmeldungen selbst aus. Die Adressen liegen nur hier, nicht in Notion.'},
+    {id:'ntfy',s:2,zeichen:'chat',n:'ntfy.sh',z:'öffentlicher Nachrichtendienst, Besuchsmeldungen',st:'laeuft',
+      wer:'Besuchs-Melder.',wo:'Kanal bei ntfy.sh. Der Kanalname steht im Quelltext jeder Seite, wer ihn kennt, kann mitlesen.',sich:'Bei ntfy.sh, kostenlos, ohne Konto.'},
+    {id:'geojs',s:2,zeichen:'welt',n:'geojs.io',z:'ermittelt den Ort aus der IP des Besuchers',st:'laeuft',
+      wer:'Besuchs-Melder.',wo:'Der Browser des Besuchers fragt geojs.io mit seiner IP ab: Stadt, Region, Land, Internet-Anbieter.',sich:'Nichts gespeichert bei uns, die IP geht an geojs.io.'},
+    {id:'vercel',s:2,zeichen:'wolke',n:'Vercel',z:'Besuchs-Übersicht tasty-besuche.vercel.app',st:'laeuft',
+      wer:'_Besuche. Die Kosten-Wache liest den Verbrauch.',wo:'tasty-besuche.vercel.app mit Speicher bei Vercel.',sich:'Bei Vercel. Neue Uploads zu Vercel sind gesperrt.'},
+    {id:'ionos',s:2,zeichen:'daten',n:'IONOS-Server',z:'Daten der Zentrale',st:'laeuft',
+      wer:'Die Zentrale mit allen 16 Werkzeugen, darunter das Sales Cockpit.',wo:'Server bei IONOS. Jedes Werkzeug schreibt in seinen eigenen Ordner.',sich:'Der Mac holt alle drei Stunden eine Kopie, zuletzt geprüft am 28.11.2026.'},
+    {id:'cloudflare',s:2,zeichen:'wolke',n:'Cloudflare',z:'fester Eingang zur Zentrale, kostenloser Tarif',st:'laeuft',
+      wer:'Robert und Anna öffnen die Zentrale über diese Adresse.',wo:'Eine workers.dev-Adresse bei Cloudflare. Sie leitet jeden Aufruf an den IONOS-Server weiter.',sich:'Speichert nur die Adresse des Servers, keine Daten der Werkzeuge. Annas Zugang läuft über einen Link mit Schlüssel.'},
+    {id:'meta',s:2,logos:['meta','instagram'],n:'Meta Business Suite',z:'Beiträge planen und veröffentlichen',st:'geplant',
+      wer:'Anna und Robert.',wo:'Konto von Tasty Studios bei Meta, kostenlos.',sich:'Die Beiträge liegen bei Meta, die Planung in Notion.'}
+  ],
+  wege:[
+    ['bau','werkbank','laeuft','baut mit'],['bau','kette','laeuft','zeigt Projekte'],['bau','tastyweb','laeuft','baut'],['bau','backoffice','laeuft','kümmert sich'],['bau','projekte','laeuft','baut'],['bau','cockpit','laeuft','wartet'],['bau','kosten','laeuft','liest'],['bau','zentrale','laeuft','baut und nutzt'],
+    ['vertrieb','kundenfinder','laeuft','sucht'],['vertrieb','melder','laeuft','wer Entwürfe öffnet'],['vertrieb','sales','laeuft','Häuser, Konditionen'],['vertrieb','backoffice','offen','Ablage in Notion nicht entschieden'],['vertrieb','zentrale','laeuft','Kunden, Haus-Check, Angebot'],
+    ['social','feeds','laeuft','gestaltet Beiträge'],['social','backoffice','offen','Redaktionsplan nicht entschieden'],['social','zentrale','laeuft','Social Cockpit, Beiträge'],
+    ['newsletter','imprimerie','offen','Werkzeug nicht festgelegt'],['newsletter','zentrale','geplant','«Post aus dem Studio»'],
+    ['claude','werkbank','laeuft','baut nach Vorlage'],['claude','projekte','laeuft','baut'],['claude','cloudstart','laeuft','Cloud-Sitzungen'],
+    ['backoffice','notion','laeuft','liegt in Notion'],
+    ['abo','hub','laeuft','«In den Newsletter eintragen»'],
+    ['hub','postfach','ersetzt','heute: Mail an robert@'],['hub','nl','geplant','Anmeldung mit Bestätigungsmail, direkt in die Liste'],
+    ['imprimerie','nl','offen','fertiger Newsletter'],['feeds','meta','geplant','veröffentlicht'],['sales','notion','laeuft','verweist auf Notion'],['sales','ionos','laeuft','Gespräche, Besuche, Memos'],['sales','github','laeuft','Lesefassung online (Pages)'],
+    ['kundenfinder','notion','offen','Kontakte, nicht entschieden'],['kosten','sheets','laeuft','Übersicht liest eine Kopie'],['kosten','vercel','laeuft','liest den Verbrauch'],
+    ['werkbank','github','laeuft','Sicherung 03:15'],['cockpit','github','laeuft','Sicherung 03:15'],['melder','github','laeuft','Sicherung 03:15'],['kundenfinder','github','laeuft','Sicherung 03:15'],['kosten','github','laeuft','Sicherung 03:15'],['cloudstart','github','laeuft','Sicherung und Cloud-Sitzungen'],
+    ['kette','github','laeuft','Sicherung 03:15'],['tastyweb','github','laeuft','online (Pages), jeder Stand'],['melder','ntfy','laeuft','jeder Aufruf'],['melder','geojs','laeuft','IP des Besuchers'],['melder','vercel','laeuft','Besuchs-Übersicht'],
+    ['projekte','icloud','laeuft','Abgleich'],['hub','github','laeuft','online (Pages)'],['zentrale','ionos','laeuft','Daten der 16 Werkzeuge'],['zentrale','cloudflare','laeuft','Eingang'],['zentrale','icloud','laeuft','Kopie der Server-Daten'],['zentrale','github','laeuft','Lesefassung online (Pages)'],['projekte','github','laeuft','Entwürfe online (Pages)']
+  ]
+},
+kunden:{
+  gruppen:[['web','Website'],['gast','Gäste'],['marketing','Marketing'],['auswertung','Auswertung'],['orga','Organisation']],
+  reihe:['team','gaeste','tasty','website','karten','marke','markeneditor','anfragen','nlk','feed','stickereditor','besucher','kontrollpanel','backofficek','datenschutz','gh','online','db','nlh','metah','melderk','notionk'],
+  gruppe:{website:'web',karten:'web',marke:'web',markeneditor:'web',anfragen:'gast',nlk:'gast',feed:'marketing',stickereditor:'marketing',besucher:'auswertung',kontrollpanel:'orga',backofficek:'orga',datenschutz:'orga'},
+  zahlen:[['9','Werkzeuge im Entwurf, Angebot noch nicht festgelegt'],['heute','Vorführung, speichert nur im Browser'],['danach','Daten der Werkzeuge auf Konten des Hauses'],['5','offen: Datenbank, Newsletter-Dienst, Hosting, Melder, Datenschutz']],
+  knoten:[
+    {id:'team',s:0,zeichen:'haus',n:'Team des Hauses',z:'Rezeption, Küche, Leitung',st:'geplant',
+      wer:'Die Mitarbeitenden des Hauses.',wo:'Arbeiten in den neun Werkzeugen.',sich:'Ihre Daten liegen auf Konten des Hauses. Hosting und Speicher bezahlt das Haus direkt beim Anbieter.'},
+    {id:'gaeste',s:0,zeichen:'chat',n:'Gäste',z:'fragen an und abonnieren den Newsletter',st:'geplant',
+      wer:'Gäste und Interessenten des Hauses.',wo:'Kommen über die Website des Hauses (Kasten «Website online»).',sich:'Gastdaten liegen geschützt in der Datenbank bzw. im System des Hauses.'},
+    {id:'tasty',s:0,marke:'tasty',n:'Tasty Studios',z:'baut und betreut',st:'geplant',
+      wer:'Robert und Anna.',wo:'Betreuung über die Werkzeuge und das Cockpit.',sich:'Tasty Studios stellt die Betreuung in Rechnung. Hosting und Speicher bezahlt das Haus direkt beim Anbieter. Sieht Tasty Studios Gastdaten, braucht es einen Vertrag zur Auftragsverarbeitung mit dem Haus.'},
+
+    {id:'website',s:1,zeichen:'welt',n:'Website bearbeiten',z:'Texte, Preise, Zeiten, Fotos',st:'geplant',
+      wer:'Team des Hauses, Tasty Studios.',wo:'Änderungen gehen als Dateien in den GitHub-Ordner des Hauses.',sich:'Jede Änderung mit Verlauf, jederzeit zurückholbar.'},
+    {id:'karten',s:1,zeichen:'karte',n:'Speisekarten',z:'Tafel, Frühstück, Bar, als Karte und PDF',st:'geplant',
+      wer:'Küche und Service.',wo:'Dateien im GitHub-Ordner des Hauses.',sich:'Mit Verlauf.'},
+    {id:'anfragen',s:1,zeichen:'chat',n:'Anfragen & Chat',z:'Anfragen beantworten, Chat auf der Website',st:'geplant',
+      wer:'Rezeption.',wo:'Gastdaten in einer Datenbank auf dem Konto des Hauses, mit Zugriffsschutz. Hat das Haus ein eigenes System, dorthin.',sich:'Beim Anbieter der Datenbank. Welcher, wird nach einer Zusage entschieden.'},
+    {id:'marke',s:1,zeichen:'buch',n:'Markenbuch',z:'Logo, Farben, Schriften, Bilder',st:'geplant',
+      wer:'Leitung, Tasty Studios.',wo:'Dateien im GitHub-Ordner des Hauses.',sich:'Mit Verlauf.'},
+    {id:'markeneditor',s:1,zeichen:'stift',n:'Markenbuch-Editor',z:'Farben, Schriften, Fotos, Linien und Elemente des Hauses',st:'geplant',
+      wer:'Leitung, Tasty Studios.',wo:'Dateien im GitHub-Ordner des Hauses. Sticker-Editor, Drucksachen & Feed und das Markenbuch nehmen Farben, Schriften und Fotos von hier.',sich:'Mit Verlauf, frühere Stände zurückholbar.'},
+    {id:'stickereditor',s:1,zeichen:'sticker',n:'Sticker-Editor',z:'Sticker des Hauses ändern, neue gestalten, Druckdateien',st:'geplant',
+      wer:'Leitung, Marketing.',wo:'Dateien im GitHub-Ordner des Hauses. Farben und Schriften kommen aus dem Markenbuch-Editor.',sich:'Mit Verlauf.'},
+    {id:'kontrollpanel',s:1,zeichen:'vorlage',n:'Kontrollpanel',z:'alle Werkzeuge des Hauses auf einer Seite',st:'geplant',
+      wer:'Team des Hauses.',wo:'Neben jedem Werkzeug steht, was dort wartet, darunter, was Gäste heute auf der Website sehen. Die Daten liegen bei den einzelnen Werkzeugen.',sich:'Bei den einzelnen Werkzeugen.'},
+    {id:'feed',s:1,zeichen:'druck',n:'Drucksachen & Feed',z:'Briefpapier, Tischkarten, Beiträge',st:'geplant',
+      wer:'Leitung, Marketing.',wo:'PDFs und Bilder; Beiträge gehen über die Meta Business Suite des Hauses.',sich:'Vorlagen mit Verlauf im GitHub-Ordner des Hauses.'},
+    {id:'nlk',s:1,zeichen:'post',n:'Newsletter',z:'Anmeldung auf der Website, Gestaltung in der Imprimerie',st:'geplant',
+      wer:'Leitung, Marketing.',wo:'Das Anmeldeformular auf der Website schreibt direkt in den Newsletter-Dienst des Hauses. Gestaltet wird im Werkzeug, Liste und Versand liegen beim Dienst.',sich:'Der Dienst sichert Liste und Einwilligungen.'},
+    {id:'backofficek',s:1,logo:'notion',n:'Backoffice',z:'Notion-Arbeitsbereich, Angebot noch nicht festgelegt',st:'geplant',
+      wer:'Team des Hauses.',wo:'Arbeitsbereich des Hauses in Notion.',sich:'Seitenverlauf je nach Notion-Tarif.'},
+    {id:'besucher',s:1,zeichen:'kurve',n:'Besucher',z:'wer die Website öffnet, woher, wie lange',st:'geplant',
+      wer:'Leitung, Tasty Studios.',wo:'Zahlen aus dem Melder.',sich:'Beim Melder. Vor dem Einsatz offen, siehe Melder.'},
+    {id:'datenschutz',s:1,zeichen:'buch',n:'Datenschutz',z:'Einwilligung, Datenschutzerklärung, Vertrag mit dem Haus',st:'offen',
+      wer:'Tasty Studios und die Leitung des Hauses.',wo:'Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO), sobald Tasty Studios Gastdaten sieht. Datenschutzerklärung der Website nennt jeden Dienst. Einwilligung der Besucher für den Melder (§ 25 TDDDG).',sich:'Vorlagen fehlen noch. Vor der ersten Zusage bereitlegen.'},
+
+    {id:'gh',s:2,logo:'github',n:'GitHub-Ordner des Hauses',z:'Texte, Karten, Bilder; daraus wird die Website',st:'geplant',
+      wer:'Website bearbeiten, Speisekarten, Markenbuch, Drucksachen.',wo:'Konto des Hauses.',sich:'Jeder Stand einzeln abrufbar. Kostenlos nur als öffentlicher Ordner; nicht öffentlich mit GitHub Pages braucht einen bezahlten GitHub-Tarif.'},
+    {id:'online',s:2,zeichen:'welt',n:'Website online',z:'Anbieter offen',st:'offen',
+      wer:'Gäste öffnen die Website hier.',wo:'Konto des Hauses. Welcher Anbieter, wird vor der ersten Zusage entschieden.',sich:'Die Website entsteht aus dem GitHub-Ordner des Hauses.'},
+    {id:'db',s:2,zeichen:'daten',n:'Datenbank für Anfragen',z:'oder das eigene System des Hauses',st:'offen',
+      wer:'Anfragen & Chat.',wo:'Konto des Hauses. Anbieter offen, entschieden wird nach einer Zusage, gerechnet mit dem schlimmsten Fall.',sich:'Beim Anbieter, mit Zugriffsschutz.'},
+    {id:'nlh',s:2,logos:['brevo','mailchimp'],n:'Newsletter-Dienst des Hauses',z:'Liste, Versand, Abmeldung',st:'offen',
+      wer:'Newsletter-Werkzeug und Anmeldeformular der Website.',wo:'Konto des Hauses. Nutzt das Haus schon einen Dienst, bleibt es dabei.',sich:'Beim Dienst.'},
+    {id:'metah',s:2,logos:['meta','instagram'],n:'Meta Business Suite des Hauses',z:'Beiträge veröffentlichen',st:'geplant',
+      wer:'Drucksachen & Feed.',wo:'Konto des Hauses bei Meta.',sich:'Bei Meta.'},
+    {id:'melderk',s:2,zeichen:'auge',n:'Melder',z:'heute über ntfy.sh und geojs.io, nicht beim Haus',st:'offen',
+      wer:'Besucher-Werkzeug.',wo:'Ein Skript auf der Website schickt jeden Aufruf an ntfy.sh (Kanalname im Quelltext lesbar) und fragt den Ort über die IP bei geojs.io ab. Es legt im Browser eine feste Besucher-Kennung an.',sich:'Vor dem Einsatz bei einem Kunden offen: Einwilligung der Besucher, Eintrag in der Datenschutzerklärung, Kanal, den nur wir lesen.'},
+    {id:'notionk',s:2,logo:'notion',n:'Notion',z:'für das Backoffice',st:'geplant',
+      wer:'Team des Hauses, wenn es mit dem Backoffice arbeitet.',wo:'Arbeitsbereich des Hauses.',sich:'Seitenverlauf je nach Notion-Tarif.'}
+  ],
+  wege:[
+    ['team','website','geplant','pflegt'],['team','karten','geplant','pflegt'],['team','anfragen','geplant','beantwortet'],['team','feed','geplant','gestaltet'],['team','nlk','geplant','gestaltet'],['team','besucher','geplant','liest'],['team','backofficek','geplant','arbeitet darin'],['team','kontrollpanel','geplant','öffnet alle Werkzeuge'],['team','stickereditor','geplant','gestaltet'],['tasty','markeneditor','geplant','betreut'],['backofficek','notionk','geplant','liegt in Notion'],
+    ['gaeste','anfragen','geplant','Anfrage, Chat'],['gaeste','nlk','geplant','Anmeldung über die Website'],
+    ['tasty','website','geplant','betreut'],['tasty','marke','geplant','betreut'],['tasty','datenschutz','offen','Vertrag mit dem Haus'],['website','online','offen','veröffentlicht'],
+    ['website','gh','geplant','Änderungen mit Verlauf'],['karten','gh','geplant','Karten'],['marke','gh','geplant','Marke'],['markeneditor','gh','geplant','Farben, Schriften, Fotos'],['stickereditor','gh','geplant','Sticker, Druckdateien'],['feed','gh','geplant','Vorlagen'],
+    ['anfragen','db','offen','Gastdaten'],['nlk','nlh','offen','Anmeldungen direkt in die Liste'],['nlk','nlh','offen','fertiger Newsletter'],['feed','metah','geplant','Beiträge'],['besucher','melderk','offen','liest Zahlen']
+  ]
+}};
+
+/* ---------- Ausgaben im Monat (Quelle: Sales Cockpit, Kostenposten; Stand 30.11.2026) ---------- */
+/* je Karte der Ansicht «Intern»: [Zeile in der Karte oder null, Angabe beim Klick] */
+const KOSTEN = {
+  claude:['449,82 € im Monat','Zwei Max-Konten je 214,20 € und Annas Konto Pro für 21,42 €, zusammen 449,82 € im Monat. Ein drittes Max-Konto für 214,20 € ist optional und nicht in der Summe.'],
+  ionos:['5,00 € im Monat','5,00 € im Monat für den Server der Zentrale.'],
+  zentrale:[null,'Der IONOS-Server der Zentrale kostet 5,00 € im Monat. Der Eingang über Cloudflare ist kostenlos.'],
+  backoffice:['später 62,80 € im Monat','Sobald das Backoffice startet: Notion mit KI (Business-Plan für zwei) 50,80 € und Canva Pro 12,00 €, zusammen 62,80 € im Monat. Nicht in der Summe zum Start.'],
+  notion:[null,'Mit dem Backoffice später 50,80 € im Monat (Notion mit KI, Business-Plan für zwei). Nicht in der Summe zum Start.'],
+  github:['0 € · kostenlos','Kostenlos, auch GitHub Pages.'],
+  cloudflare:['0 € · kostenlos','Kostenlos.'],
+  nl:['0 € · kostenlos','Kostenlos, kostenlose Stufe.'],
+  ntfy:['0 € · kostenlos','Kostenlos.'],
+  meta:['0 € · kostenlos','Kostenlos.'],
+  vercel:['0 € · kostenlos','Seit 27.11.2026 kostenloser Plan. Neue Uploads zu Vercel sind gesperrt.']
+};
+const AUSGABEN = {summe:'510,59 €', gruppen:[
+  ['Zum Start, in der Summe',[
+    ['Claude, zwei Max-Konten','je 214,20 €','428,40 €'],
+    ['Claude, Konto Anna (Pro)','für Claude Code','21,42 €'],
+    ['Higgsfield','Grundbetrag','20,11 €'],
+    ['Google Workspace','zwei Adressen @tasty-studios.de, je 8,10 €','16,20 €'],
+    ['Backblaze','Datensicherung','9,46 €'],
+    ['Telefon Anna','als Beispiel','10,00 €'],
+    ['IONOS-Server','Server der Zentrale','5,00 €']]],
+  ['Später dazu, nicht in der Summe',[
+    ['Backoffice','Notion mit KI 50,80 €, Canva Pro 12,00 €','+ 62,80 €'],
+    ['Masterclass','Super.so','+ 14,23 €']]],
+  ['Optional, nicht in der Summe',[
+    ['Claude, drittes Max-Konto','nur wenn nötig','214,20 €'],
+    ['LinkedIn Premium','für Anna','51,62 €']]],
+  ['Einmalig und im Jahr',[
+    ['Logo-Design','einmalig im Dezember','200,00 €'],
+    ['Domain tasty-studios.de','im Jahr, nicht in der Monatssumme','7,00 €']]],
+  ['Kostenlos',[
+    ['Cloudflare, GitHub und GitHub Pages, Brevo, ntfy.sh, Meta, Vercel','Brevo in der kostenlosen Stufe. Vercel seit 27.11.2026 im kostenlosen Plan, neue Uploads gesperrt.','0 €']]]
+]};
+function ausgaben(){
+  const el=document.getElementById('ausgaben'); el.hidden=jetzt!=='intern';
+  document.getElementById('ausSumme').textContent=AUSGABEN.summe;
+  document.getElementById('ausListe').innerHTML=AUSGABEN.gruppen.map(([t,z])=>`<div class="gruppe"><h3>${t}</h3>${z.map(([n,h,b])=>`<div class="aus-zeile"><b>${n}</b><span>${h}</span><b class="betrag">${b}</b></div>`).join('')}</div>`).join('');
+}
+
+/* ---------- Aufbau ---------- */
+const karte=document.getElementById('karte'), svg=document.getElementById('linien');
+const einblick=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('ein');einblick.unobserve(x.target);setTimeout(()=>x.target.style.transitionDelay='',900)}}),{threshold:.15,rootMargin:'0px 0px -6% 0px'});
+let gesehen=false; let jetzt='intern', LIN=[], teile=[], fokus=null, etiketten=[];
+const NS='http://www.w3.org/2000/svg';
+
+function zahlen(a){
+  document.getElementById('zahlen').innerHTML=a.zahlen.map(([b,s])=>`<div class="zahl"><b>${b}</b><small>${s}</small></div>`).join('');
+  document.getElementById('hinweis').classList.toggle('zeigen',jetzt==='kunden');
+}
+function bauen(){
+  const a=ANSICHT[jetzt]; zahlen(a); ausgaben(); document.getElementById('t0').textContent=jetzt==='intern'?'Aufgaben':'Wer';
+  [0,1,2].forEach(i=>{document.getElementById('s'+i).innerHTML='';document.getElementById('c'+i).textContent=String(a.knoten.filter(k=>k.s===i).length).padStart(2,'0')});
+  const nach={}; a.wege.forEach(w=>{(nach[w[0]]=nach[w[0]]||[]).push(w)});
+  const reihe=a.knoten.slice().sort((x,y)=>a.reihe.indexOf(x.id)-a.reihe.indexOf(y.id));
+  const gEl={}; a.gruppen.forEach(([gid,gn])=>{const d=document.createElement('div');d.className='gruppe';d.innerHTML=`<h3>${gn}</h3>`;document.getElementById('s1').appendChild(d);gEl[gid]=d;});
+  reihe.forEach((k,i)=>{
+    const b=document.createElement('button'); b.className='knoten'; b.dataset.id=k.id;
+    const z=(nach[k.id]||[]).filter((w,j,l)=>l.findIndex(u=>u[1]===w[1])===j).map(w=>{const t=a.knoten.find(x=>x.id===w[1]);return `<span><i style="background:${ST[w[2]]}"></i>${t.n}</span>`}).join('');
+    const kp=jetzt==='intern'&&KOSTEN[k.id]&&KOSTEN[k.id][0];
+    b.innerHTML=`${chipHTML(k)}<div class="txt"><div class="n">${k.n}</div><div class="z">${k.z}</div>${kp?`<div class="preis${kp.startsWith('0 €')?' frei':''}">${kp}</div>`:''}${z?`<div class="ziele">${z}</div>`:''}</div><span class="punkt ${k.st}"></span>`;
+    (k.s===1&&a.gruppe[k.id]?gEl[a.gruppe[k.id]]:document.getElementById('s'+k.s)).appendChild(b);
+    b.style.transitionDelay=((i%6)*45)+'ms'; einblick.observe(b);
+    b.addEventListener('mouseenter',()=>hervorSanft(k.id));
+    b.addEventListener('mouseleave',()=>{if(!fokus)hervorSanft(null)});
+    b.addEventListener('click',()=>tafel(k.id));
+  });
+  platz();
+  if(gesehen){requestAnimationFrame(()=>linien());}
+  tafelFuellen(a.knoten[0].id);
+}
+function pos(id,seite){
+  const el=karte.querySelector(`.knoten[data-id="${id}"]`), r=el.getBoundingClientRect(), k=karte.getBoundingClientRect();
+  return {x:(seite==='r'?r.right:r.left)-k.left, y:r.top+r.height/2-k.top};
+}
+/* Beschriftung in der Karte o, wenn die Karte f im Blick ist: Richtung, Name von f, Bezeichnung jedes Wegs */
+function bezugHTML(f,o,ws){
+  const k=ANSICHT[jetzt].knoten.find(x=>x.id===f);
+  return `<span class="bz-wer">${ws[0][0]===o?'→':'←'} ${k?k.n:''}:</span> `+ws.map(w=>`<span style="color:${ST[w[2]]}">${w[3]}</span>`).join(' · ');
+}
+/* Jede Karte bekommt oben und unten so viel Luft, dass ihre längste Beschriftung unter der Unterzeile Platz hat */
+function platz(){
+  const ks=[...karte.querySelectorAll('.knoten')]; ks.forEach(k=>{k.style.paddingTop=k.style.paddingBottom=''});
+  if(getComputedStyle(svg).display==='none') return;
+  const a=ANSICHT[jetzt];
+  ks.forEach(k=>{
+    const o=k.dataset.id, je={};
+    a.wege.forEach(w=>{if(w[0]===o||w[1]===o){const f=w[0]===o?w[1]:w[0];(je[f]=je[f]||[]).push(w)}});
+    const t=k.querySelector('.txt'); let h=0;
+    Object.entries(je).forEach(([f,ws])=>{const e=document.createElement('span');e.className='bezug';e.innerHTML=bezugHTML(f,o,ws);t.appendChild(e);h=Math.max(h,e.offsetHeight);e.remove()});
+    if(h) k.style.paddingTop=k.style.paddingBottom=(13+Math.ceil((h+4)/2))+'px';
+  });
+}
+function ausrichten(){
+  // Wenige Karten links: jede auf Höhe ihrer Ziele, statt mit grossen Lücken über die ganze Spalte verteilt
+  const s=document.getElementById('s0'), ks=[...s.querySelectorAll('.knoten')];
+  ks.forEach(k=>k.style.marginTop=''); s.style.justifyContent='';
+  if(getComputedStyle(svg).display==='none'||ks.length>=6) return;
+  s.style.justifyContent='flex-start';
+  const a=ANSICHT[jetzt], top=s.getBoundingClientRect().top; let unten=0;
+  ks.forEach((k,i)=>{
+    const ys=a.wege.filter(w=>w[0]===k.dataset.id).map(w=>{const r=karte.querySelector(`.knoten[data-id="${w[1]}"]`).getBoundingClientRect();return r.top+r.height/2-top});
+    const h=k.offsetHeight, ziel=ys.length?(Math.min(...ys)+Math.max(...ys))/2-h/2:unten;
+    const y=Math.max(unten+(i?12:0),ziel); k.style.marginTop=(y-unten-(i?12:0))+'px'; unten=y+h;
+  });
+}
+function linien(){
+  svg.innerHTML=''; LIN=[]; teile=[]; etiketten.forEach(e=>e.remove()); etiketten=[];
+  ausrichten();
+  if(getComputedStyle(svg).display==='none') return;
+  const a=ANSICHT[jetzt], k=karte.getBoundingClientRect();
+  svg.setAttribute('viewBox',`0 0 ${k.width} ${k.height}`);
+  const defs=document.createElementNS(NS,'defs');
+  defs.innerHTML=Object.entries(ST).map(([n,c])=>`<radialGradient id="g-${n}"><stop offset="0" stop-color="${c}" stop-opacity="1"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('');
+  svg.appendChild(defs);
+  // Fächer: Anschlusspunkte je Knoten verteilen
+  const aus={},ein={};
+  a.wege.forEach(w=>{(aus[w[0]]=aus[w[0]]||[]).push(w);(ein[w[1]]=ein[w[1]]||[]).push(w)});
+  const versatz=(liste,w)=>{const n=liste.length,i=liste.indexOf(w);return n<2?0:(i-(n-1)/2)*Math.min(7,26/(n-1))};
+  a.wege.forEach((w,i)=>{
+    const p=pos(w[0],'r'), q=pos(w[1],'l');
+    // in einer Spalte sortiert nach Zielhöhe
+    p.y+=versatz(aus[w[0]].slice().sort((m,n)=>pos(m[1],'l').y-pos(n[1],'l').y),w);
+    q.y+=versatz(ein[w[1]].slice().sort((m,n)=>pos(m[0],'r').y-pos(n[0],'r').y),w);
+    const dx=Math.max(60,(q.x-p.x)*.5);
+    const d=`M${p.x},${p.y} C${p.x+dx},${p.y} ${q.x-dx},${q.y} ${q.x},${q.y}`;
+    const pfad=document.createElementNS(NS,'path'); pfad.setAttribute('d',d); pfad.setAttribute('class','linie '+w[2]);
+    svg.appendChild(pfad);
+    const L=pfad.getTotalLength();
+    // Linie zeichnen
+    pfad.style.strokeDashoffset=0;
+    if(w[2]==='laeuft'){pfad.style.strokeDasharray=L;pfad.style.strokeDashoffset=L;pfad.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:1100,delay:250+i*35,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'})}
+    else{pfad.animate([{opacity:0},{opacity:.42}],{duration:900,delay:350+i*35,fill:'backwards'})}
+    const g=document.createElementNS(NS,'g'); g.setAttribute('class','teil'); svg.appendChild(g);
+    const anzahl=w[2]==='laeuft'?3:w[2]==='ersetzt'?1:2;
+    for(let j=0;j<anzahl;j++){
+      const c=document.createElementNS(NS,'circle'); c.setAttribute('r',w[2]==='laeuft'?3.2:2.6); c.setAttribute('fill',ST[w[2]]);
+      const h=document.createElementNS(NS,'circle'); h.setAttribute('r',11); h.setAttribute('fill',`url(#g-${w[2]})`); h.setAttribute('opacity',.45);
+      g.appendChild(h); g.appendChild(c);
+      teile.push({c,h,pfad,L,ver:j/anzahl,tempo:(w[2]==='laeuft'?.11:.06)*(0.85+Math.random()*.3)});
+    }
+    LIN.push({w,pfad,g,mitte:pfad.getPointAtLength(L/2)});
+  });
+  if(fokus) hervor(fokus);
+}
+let t0=performance.now();
+function lauf(t){
+  const s=(t-t0)/1000;
+  for(const p of teile){
+    const f=((s*p.tempo+p.ver)%1); const pt=p.pfad.getPointAtLength(f*p.L);
+    const a=f<.08?f/.08:f>.92?(1-f)/.08:1;
+    p.c.setAttribute('cx',pt.x);p.c.setAttribute('cy',pt.y);p.c.setAttribute('opacity',a);
+    p.h.setAttribute('cx',pt.x);p.h.setAttribute('cy',pt.y);p.h.setAttribute('opacity',a*.45);
+  }
+  requestAnimationFrame(lauf);
+}
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches) requestAnimationFrame(lauf);
+
+let hvT=null, aktiv=null;
+function hervorSanft(id){clearTimeout(hvT); hvT=setTimeout(()=>{if(id!==aktiv)hervor(id)},id?120:260)}
+function hervor(id){
+  clearTimeout(hvT); aktiv=id;
+  karte.querySelectorAll('.bezug').forEach(e=>{e.classList.remove('da');setTimeout(()=>e.remove(),480)});
+  karte.querySelectorAll('.knoten .txt').forEach(t=>t.style.transform='');
+  karte.classList.toggle('dimm',!!id);
+  karte.querySelectorAll('.knoten').forEach(k=>k.classList.remove('fokus','nah'));
+  LIN.forEach(l=>{l.pfad.classList.remove('hell');l.g.classList.remove('hell')});
+  if(!id){fern();return;}
+  const bez={};
+  karte.querySelector(`.knoten[data-id="${id}"]`).classList.add('fokus');
+  LIN.forEach(l=>{
+    if(l.w[0]===id||l.w[1]===id){
+      l.pfad.classList.add('hell'); l.g.classList.add('hell');
+      const o=l.w[0]===id?l.w[1]:l.w[0];
+      karte.querySelector(`.knoten[data-id="${o}"]`).classList.add('nah');
+      (bez[o]=bez[o]||[]).push(l.w);
+    }
+  });
+  Object.entries(bez).forEach(([o,ws])=>{
+    const e=document.createElement('span'); e.className='bezug'; e.innerHTML=bezugHTML(id,o,ws);
+    const t=karte.querySelector(`.knoten[data-id="${o}"] .txt`); t.querySelectorAll('.bezug').forEach(x=>x.remove()); t.appendChild(e); e.offsetWidth; e.classList.add('da');
+    t.style.transform=`translateY(${-(e.offsetHeight+4)/2}px)`;
+  });
+  fern();
+}
+/* Karten am anderen Ende, die über oder unter dem Bild liegen: sie stehen verkleinert am Bildrand in ihrer Spalte, und die Linie endet an ihnen */
+let fernEl=[], fernSvg=null;
+function fernFuellen(d,g){
+  d.innerHTML=''; g.liste.sort((x,y)=>x.m-y.m);
+  const pf=g.wo==='oben'?'↑':'↓', id=karte.querySelector('.knoten.fokus').dataset.id;
+  // jede Karte einzeln, mit Unterzeile und Beschriftung des Wegs
+  return g.liste.map(p=>{
+    const b=document.createElement('div'); b.className='knoten ein stell'; d.appendChild(b);
+    b.innerHTML=`${chipHTML(p.k)}<div class="txt"><div class="n">${p.k.n}</div><div class="z">${p.k.z}</div><div class="bz">${bezugHTML(id,p.o,p.ws)}</div></div><span class="pfeil">${pf}</span>`;
+    return {b,ps:[p]};
+  });
+}
+let fernPfade=[], fernSig='', fernGefaltet=[];
+function fernWeg(){
+  fernEl.forEach(e=>{e.classList.remove('da');setTimeout(()=>e.remove(),480)}); fernEl=[];
+  if(fernSvg)[...fernSvg.children].forEach(p=>{p.classList.remove('da');setTimeout(()=>p.remove(),580)});
+  fernPfade=[]; fernSig=''; fernGefaltet=[];
+}
+function fernLinien(){
+  const f=karte.querySelector('.knoten.fokus'); if(!f) return;
+  const fr=f.getBoundingClientRect();
+  fernPfade.forEach(x=>{
+    const br=x.b.getBoundingClientRect();
+    const p={x:x.seite==='r'?fr.right:fr.left, y:fr.top+fr.height/2+x.v}, q={x:x.seite==='r'?br.left:br.right, y:br.top+br.height/2};
+    const dx=Math.max(60,Math.abs(q.x-p.x)*.5)*(x.seite==='r'?1:-1);
+    x.pfade.forEach(pf=>pf.setAttribute('d',`M${p.x},${p.y} C${p.x+dx},${p.y} ${q.x-dx},${q.y} ${q.x},${q.y}`));
+  });
+}
+function fern(){
+  const f=karte.querySelector('.knoten.fokus');
+  if(!f||!LIN.length){fernWeg();return;}
+  const id=f.dataset.id, a=ANSICHT[jetzt], H=innerHeight, fs=a.knoten.find(x=>x.id===id).s, partner={}, gr={};
+  LIN.forEach(l=>{
+    if(l.w[0]!==id&&l.w[1]!==id) return;
+    const o=l.w[0]===id?l.w[1]:l.w[0];
+    const p=partner[o]=partner[o]||{o,k:a.knoten.find(x=>x.id===o),ws:[],lin:[],r:karte.querySelector(`.knoten[data-id="${o}"]`).getBoundingClientRect()};
+    p.ws.push(l.w); p.lin.push(l);
+  });
+  Object.values(partner).forEach(p=>{p.m=p.r.top+p.r.height/2; p.wo=p.m<0?'oben':p.m>H?'unten':null});
+  const deckt=(dr,p)=>Math.min(dr.bottom,p.r.bottom)-Math.max(dr.top,p.r.top)>14;
+  // gleiche Lage wie eben: nur die Linien nachführen, nichts neu aufbauen
+  const sig=id+'|'+Object.values(partner).map(p=>p.o+':'+(p.wo||'')).join(',')+'|'+innerWidth+'x'+H;
+  const neuVerdeckt=fernEl.some(d=>{const dr=d.getBoundingClientRect();return Object.values(partner).some(p=>!p.wo&&String(p.k.s)===d.dataset.s&&!fernGefaltet.includes(p.o)&&deckt(dr,p))});
+  if(sig===fernSig&&!neuVerdeckt){fernLinien();return;}
+  fernWeg(); fernSig=sig;
+  Object.values(partner).forEach(p=>{if(p.wo){const key=p.wo+p.k.s; (gr[key]=gr[key]||{wo:p.wo,s:p.k.s,liste:[]}).liste.push(p)}});
+  const enden=[];
+  Object.values(gr).forEach(g=>{
+    const sp=document.getElementById('s'+g.s).getBoundingClientRect(), d=document.createElement('div');
+    d.className='fern '+g.wo; d.dataset.s=g.s; d.style.left=sp.left+'px'; d.style.width=sp.width+'px';
+    document.body.appendChild(d); fernEl.push(d);
+    // Die Karten am Rand dürfen keine sichtbare Karte am anderen Ende verdecken: die verdeckte Karte kommt mit an den Rand
+    let teile=[];
+    for(let n=0;n<12;n++){
+      teile=fernFuellen(d,g);
+      const dr=d.getBoundingClientRect();
+      const verdeckt=Object.values(partner).filter(p=>!p.wo&&p.k.s===g.s&&deckt(dr,p));
+      if(!verdeckt.length) break;
+      verdeckt.forEach(p=>{p.wo=g.wo;g.liste.push(p);fernGefaltet.push(p.o)});
+    }
+    // passt der Rand-Stapel nicht in den Bildschirm: zweispaltig, dann enger
+    ['zwei','eng','knapp'].forEach(k=>{if(d.offsetHeight>H-16&&(k!=='zwei'||g.liste.length>3))d.classList.add(k)});
+    teile.forEach(t=>enden.push({...t,s:g.s}));
+  });
+  Object.values(partner).forEach(p=>p.lin.forEach(l=>{l.pfad.classList.toggle('hell',!p.wo);l.g.classList.toggle('hell',!p.wo)}));
+  if(!enden.length) return;
+  if(!fernSvg){fernSvg=document.createElementNS(NS,'svg'); fernSvg.setAttribute('class','fernlinien'); document.body.appendChild(fernSvg);}
+  const je={r:enden.filter(x=>x.s>fs),l:enden.filter(x=>x.s<fs)}, neu=[];
+  ['r','l'].forEach(seite=>je[seite].forEach((x,i)=>{
+    const n=je[seite].length, eintrag={b:x.b,seite,v:n<2?0:(i-(n-1)/2)*Math.min(7,26/(n-1)),pfade:[]};
+    [...new Set(x.ps.flatMap(p=>p.ws.map(w=>w[2])))].forEach(st=>{
+      const pfad=document.createElementNS(NS,'path');
+      pfad.setAttribute('class','linie '+st); pfad.style.strokeWidth='2.4';
+      fernSvg.appendChild(pfad); eintrag.pfade.push(pfad); neu.push(pfad);
+    });
+    fernPfade.push(eintrag);
+  }));
+  fernLinien();
+  document.body.offsetWidth;
+  fernEl.forEach(d=>d.classList.add('da')); neu.forEach(p=>p.classList.add('da'));
+}
+let fernRuf=false;
+addEventListener('scroll',()=>{if(fernRuf||!karte.classList.contains('dimm'))return;fernRuf=true;requestAnimationFrame(()=>{fernRuf=false;fern()})},{passive:true});
+function tafel(id){fokus=id;clearTimeout(hvT);if(aktiv!==id)hervor(id);tafelFuellen(id);document.getElementById('tafel').classList.add('offen');document.getElementById('tafel').setAttribute('aria-hidden','false');document.getElementById('schleier').classList.add('an')}
+function tafelFuellen(id){
+  const a=ANSICHT[jetzt], k=a.knoten.find(x=>x.id===id);
+  const wege=a.wege.filter(w=>w[0]===id||w[1]===id).map(w=>{
+    const raus=w[0]===id, o=a.knoten.find(x=>x.id===(raus?w[1]:w[0]));
+    return `<div class="weg"><i style="background:${ST[w[2]]}"></i><span>${raus?'→':'←'} <b>${o.n}</b> · ${w[3]} <span style="color:var(--leiser)">(${STNAME[w[2]]})</span></span></div>`}).join('');
+  const chip=chipHTML(k).replace('class="chip','class="chip');
+  document.getElementById('tafelInhalt').innerHTML=`
+    <div class="kopfzeile">${chip}<div><h3>${k.n}</h3><div class="stand" style="color:${ST[k.st]}"><span style="width:8px;height:8px;border-radius:50%;background:${ST[k.st]}"></span>${STNAME[k.st]}</div></div></div>
+    <dl><div><dt>Was</dt><dd>${k.z}</dd></div><div><dt>Wer</dt><dd>${k.wer}</dd></div><div><dt>Wo die Daten liegen</dt><dd>${k.wo}</dd></div><div><dt>Sicherung</dt><dd>${k.sich}</dd></div>${jetzt==='intern'&&KOSTEN[id]?`<div><dt>Kosten im Monat</dt><dd>${KOSTEN[id][1]}</dd></div>`:''}</dl>
+    ${wege?`<div class="wege">${wege}</div>`:''}`;
+}
+function tafelZu(){fokus=null;hervor(null);document.getElementById('tafel').classList.remove('offen');document.getElementById('schleier').classList.remove('an')}
+document.getElementById('zu').onclick=tafelZu; document.getElementById('schleier').onclick=tafelZu;
+addEventListener('keydown',e=>{if(e.key==='Escape')tafelZu()});
+
+/* Umschalter */
+const knoepfe=[...document.querySelectorAll('.wahl button')], schieber=document.querySelector('.wahl .schieber');
+function schieben(){const b=knoepfe.find(x=>x.classList.contains('an'));schieber.style.width=b.offsetWidth+'px';schieber.style.transform=`translateX(${b.offsetLeft-5}px)`}
+knoepfe.forEach(b=>b.onclick=()=>{
+  if(b.dataset.ansicht===jetzt) return;
+  knoepfe.forEach(x=>x.classList.toggle('an',x===b)); schieben();
+  jetzt=b.dataset.ansicht; tafelZu();
+  karte.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).onfinish=()=>{bauen();karte.animate([{opacity:0},{opacity:1}],{duration:380,fill:'forwards'})};
+});
+let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{schieben();platz();linien()},120)});
+
+/* Erster Blick: alles gleichzeitig */
+let gestartet=false;function los(){if(gestartet)return;gestartet=true;bauen();schieben();document.body.classList.add('da');
+  new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){gesehen=true;o.disconnect();linien();}},{threshold:.12}).observe(karte);}
+(document.fonts?document.fonts.ready:Promise.resolve()).then(los);
+setTimeout(()=>{if(!document.body.classList.contains('da'))los()},1500);
+</script>
+</body>
+</html>
